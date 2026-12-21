@@ -1,10 +1,48 @@
+:root {
+  --glass-top: rgb(255 255 255 / 0.82);
+  --glass-bottom: rgb(255 255 255 / 0.64);
+  --glass-rim: rgb(255 255 255 / 0.85);
+  --glass-edge: rgb(0 0 0 / 0.08);
+  --sheen: rgb(255 255 255 / 0.38);
+  --ink: #1d1d1f;
+  --ink-2: #6e6e73;
+  --ink-3: #8e8e93;
+  --panel-line: rgb(0 0 0 / 0.1);
+  --field-bg: rgb(255 255 255 / 0.6);
+  --group-bg: rgb(0 0 0 / 0.04);
+  --primary-bg: #1d1d1f;
+  --primary-ink: #fff;
+  --danger: #c4314b;
+  --shadow: 0 6px 24px rgb(0 0 0 / 0.16), 0 1px 3px rgb(0 0 0 / 0.1);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --glass-top: rgb(58 58 64 / 0.86);
+    --glass-bottom: rgb(30 30 34 / 0.82);
+    --sheen: rgb(255 255 255 / 0.1);
+    --glass-rim: rgb(255 255 255 / 0.22);
+    --glass-edge: rgb(0 0 0 / 0.3);
+    --ink: #f5f5f7;
+    --ink-2: #d1d1d6;
+    --ink-3: #a1a1a6;
+    --panel-line: rgb(255 255 255 / 0.12);
+    --field-bg: rgb(255 255 255 / 0.08);
+    --group-bg: rgb(255 255 255 / 0.05);
+    --primary-bg: #f5f5f7;
+    --primary-ink: #1d1d1f;
+    --danger: #ff6b81;
+    --shadow: 0 6px 24px rgb(0 0 0 / 0.45), 0 1px 3px rgb(0 0 0 / 0.3);
+  }
+}
+
 html,
 body {
   margin: 0;
   height: 100%;
   background: transparent;
   overflow: hidden;
-  font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Hiragino Sans", sans-serif;
+  font-family: -apple-system, system-ui, "Apple SD Gothic Neo", "Hiragino Sans", sans-serif;
+  -webkit-font-smoothing: antialiased;
   user-select: none;
 }
 
@@ -14,6 +52,8 @@ body {
   justify-content: flex-end;
   align-items: center;
 }
+
+/* Character */
 
 .stage {
   position: relative;
@@ -29,14 +69,12 @@ body {
   pointer-events: none;
   transform-origin: 50% 97%;
   animation: breathe 4.6s ease-in-out infinite;
-
   width: 240px;
   height: 300px;
   object-fit: contain;
   object-position: bottom;
-  filter: drop-shadow(0 4px 8px rgb(0 0 0 / 0.25));
+  filter: drop-shadow(0 3px 6px rgb(0 0 0 / 0.18));
 }
-
 body[data-state="sleepy"] .sprite { animation-duration: 6.5s; }
 body[data-state="talking"] .sprite { animation-name: talking; animation-duration: 2.8s; }
 .stage:active .sprite, .stage.paused .sprite { animation-play-state: paused; }
@@ -51,172 +89,198 @@ body[data-state="talking"] .sprite { animation-name: talking; animation-duration
   52% { transform: rotate(0.3deg) scaleY(0.997); }
   70% { transform: rotate(-0.2deg) scaleY(1.002); }
 }
+
+/* Speech bubble: frosted glass with a bright rim, tail pointing down at her head. */
+
 .bubble {
   position: relative;
   z-index: 1;
   pointer-events: none;
-  max-width: 240px;
-  margin-bottom: 6px;
-  padding: 8px 12px;
-  border-radius: 14px;
-  background: #fffdf8;
-  color: #2a2438;
-  box-shadow: 0 2px 10px rgb(0 0 0 / 0.18);
-  animation: pop 160ms ease-out;
+  box-sizing: border-box;
+  max-width: 236px;
+  /* Overlap the stage so the tail lands just above her hair. */
+  margin-bottom: -30px;
+  padding: 9px 14px 10px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, var(--glass-top), var(--glass-bottom));
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
+  color: var(--ink);
+  box-shadow:
+    0 8px 26px rgb(0 0 0 / 0.16),
+    0 1px 2px rgb(0 0 0 / 0.08),
+    inset 0 1px 0 var(--glass-rim),
+    inset 0 0 0 0.5px var(--glass-edge);
+  text-align: center;
+  line-height: 1.35;
+  transform-origin: 50% 100%;
+  animation: pop 220ms cubic-bezier(0.2, 0.9, 0.3, 1.25);
 }
-.bubble[hidden] {
-  display: none;
-}
-.bubble p {
-  margin: 0;
-}
-.bubble .text {
-  font-size: 15px;
-}
-.bubble .read {
-  margin-top: 2px;
-  font-size: 13px;
-  color: #7c3aed;
-}
-.bubble .ko {
-  margin-top: 2px;
-  font-size: 12px;
-  color: #6b6280;
-}
-
-@keyframes pop {
-  from {
-    transform: scale(0.9);
-    opacity: 0;
-  }
-}
-
-.settings {
-  z-index: 2;
+/* Specular sheen across the upper half. */
+.bubble::before {
+  content: "";
   position: absolute;
-  inset: 8px 8px auto 8px;
+  inset: 1px 1px 50% 1px;
+  border-radius: 17px 17px 40% 40% / 17px 17px 12px 12px;
+  background: linear-gradient(180deg, var(--sheen), transparent);
+  pointer-events: none;
+}
+.bubble::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  background: var(--glass-bottom);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
+  transform: rotate(45deg);
+  border-radius: 0 0 3px 0;
+  box-shadow: inset -0.5px -0.5px 0 var(--glass-edge);
+}
+.bubble[hidden] { display: none; }
+body:has(.stage.close-up) .bubble { margin-bottom: -64px; }
+.bubble p { position: relative; margin: 0; }
+.bubble .text { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+.bubble .read { margin-top: 3px; font-size: 12.5px; color: var(--ink-2); }
+.bubble .ko { margin-top: 1px; font-size: 12px; color: var(--ink-3); }
+.bubble[data-weather] { font-size: 12.5px; text-align: left; color: var(--ink-2); }
+@keyframes pop {
+  from { transform: translateY(6px) scale(0.9); opacity: 0; }
+}
+
+/* Settings window: macOS draws the Liquid Glass behind this transparent page. */
+
+body.settings-window {
+  display: block;
+  height: 100%;
+  overflow-y: auto;
+}
+.settings {
+  box-sizing: border-box;
+  min-height: 100%;
   display: grid;
-  gap: 8px;
-  padding: 12px;
-  border-radius: 12px;
-  background: #1f1b2e;
-  color: #f3f0fa;
+  align-content: start;
+  gap: 12px;
+  padding: 0 16px;
+  color: var(--ink);
+  font-size: 12.5px;
+  user-select: text;
+}
+.settings header {
+  margin: 0 -16px;
+  padding: 14px 16px 2px;
   font-size: 13px;
-  box-shadow: 0 4px 16px rgb(0 0 0 / 0.35);
+  font-weight: 600;
+  cursor: default;
 }
-.settings[hidden] {
-  display: none;
+.settings[hidden] { display: none; }
+.settings section { display: grid; gap: 7px; }
+.settings h2 {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-3);
 }
-.settings label {
-  display: grid;
-  gap: 4px;
+.settings label { display: grid; gap: 4px; color: var(--ink-2); }
+.settings label.check { display: flex; align-items: center; gap: 7px; color: var(--ink); }
+.settings input[type="checkbox"] { margin: 0; accent-color: var(--primary-bg); }
+.settings input:not([type="checkbox"]),
+.settings select {
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 5px 7px;
+  border-radius: 7px;
+  border: 0.5px solid var(--panel-line);
+  background: var(--field-bg);
+  color: var(--ink);
+  font: inherit;
 }
-.settings label.check {
+.settings select:disabled { opacity: 0.55; }
+.settings .status { margin: -4px 0 0; min-height: 0; font-size: 11px; color: var(--ink-2); }
+.settings .status:empty { display: none; }
+
+.wardrobe { display: grid; grid-template-columns: 72px 1fr; align-items: center; gap: 12px; }
+.wardrobe > div { display: grid; gap: 7px; }
+.portrait { width: 72px; height: 100px; overflow: hidden; border-radius: 10px; background: var(--group-bg); }
+.portrait img { width: 72px; height: 100px; object-fit: contain; }
+
+.forecast {
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: var(--group-bg);
+  color: var(--ink-2);
+  font-size: 12px;
+}
+#conditions, .bubble[data-weather] { white-space: pre-line; line-height: 1.5; overflow-wrap: anywhere; }
+#conditions::first-line, .bubble[data-weather]::first-line { font-weight: 600; color: var(--ink); }
+
+.settings .credit { margin: -4px 0 0; font-size: 10.5px; color: var(--ink-3); }
+
+.settings button {
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--group-bg);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+.settings button.primary { background: var(--primary-bg); color: var(--primary-ink); }
+.settings button.quit { background: none; padding-left: 0; color: var(--danger); }
+.settings button.link { margin-top: 4px; padding: 0; background: none; color: var(--ink-2); font-size: 11.5px; text-decoration: underline; text-underline-offset: 2px; }
+.settings .actions {
   display: flex;
   align-items: center;
   gap: 6px;
+  padding: 4px 0 16px;
 }
-.settings input:not([type="checkbox"]),
-.settings select {
-  padding: 4px 6px;
-  border-radius: 6px;
-  border: 1px solid #4a4360;
-  background: #2a2540;
-  color: inherit;
-}
-.settings .status {
-  margin: 0;
-  min-height: 1em;
-  font-size: 11px;
-  color: #c9a8ff;
-}
-.settings .actions {
-  display: flex;
-  gap: 6px;
-}
-.settings button {
-  flex: 1;
-  padding: 5px;
-  border: 0;
-  border-radius: 6px;
-  background: #8b5cf6;
-  color: white;
-  cursor: pointer;
-}
-.settings button[type="button"] {
-  background: #3a3352;
-}
-.settings button.quit {
-  background: #5b2a3a;
-}
+.settings .actions span { flex: 1; }
 
-@media (prefers-reduced-motion: reduce) {
-  .bubble, .stage .sprite {
-    animation: none;
-  }
-}
-
-.settings { max-height: calc(100% - 40px); overflow-y: auto; }
-.wardrobe { display: grid; grid-template-columns: 78px 1fr; align-items: center; gap: 10px; }
-.wardrobe img { width: 78px; height: 108px; object-fit: contain; background: #332949; border-radius: 8px; }
-.wardrobe > div { display: grid; gap: 6px; }
-.settings select, .settings input:not([type="checkbox"]) { min-width: 0; width: 100%; box-sizing: border-box; }
+/* Click sparks and weather ambience: few, small and soft. */
 
 .spark {
   position: absolute;
-  left: calc(50% - 10px);
+  left: calc(50% - 8px);
   top: 20%;
-  color: #ffdf84;
-  text-shadow: 0 0 4px #a15167;
-  font: 22px/1 system-ui;
+  font: 16px/1 system-ui;
   pointer-events: none;
   opacity: 0;
 }
 .stage.paused .spark { visibility: hidden; }
-@media (prefers-reduced-motion: reduce) {
-  .spark { display: none; }
-}
 
-.forecast { background: #32294b; border-radius: 9px; padding: 8px; font-size: 12px; }
-#conditions, .bubble[data-weather] { white-space: pre-line; line-height: 1.5; overflow-wrap: anywhere; }
-#conditions::first-line, .bubble[data-weather]::first-line { font-weight: 700; }
-.forecast button { margin-top: 5px; font-size: 11px; }
-.settings .actions { position: sticky; bottom: -12px; padding: 8px 0; background: #1f1b2e; }
 #ambience { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-#ambience i { position: absolute; color: #ffdd85; font-style: normal; animation: shimmer ease-in-out infinite; }
-#ambience[data-kind="night"] i { color: #d0b5ff; }
-#ambience[data-kind="rain"] i, #ambience[data-kind="snow"] i {
-  top: 0 !important; color: #cdeaff; animation: fall linear infinite;
-}
-#ambience[data-kind="rain"] i { width: 1.5px; height: 14px; background: #83baff; rotate: 10deg; }
+#ambience i { position: absolute; font-style: normal; top: 0; animation: fall linear infinite; }
+#ambience[data-kind="rain"] i { width: 1px; height: 12px; background: rgb(150 170 190 / 0.6); rotate: 10deg; }
+#ambience[data-kind="snow"] i { color: rgb(255 255 255 / 0.9); font-size: 10px; text-shadow: 0 0 2px rgb(0 0 0 / 0.2); }
 @keyframes fall {
-  0% { transform: translate(0,-18px); opacity: 0; }
-  20%, 75% { opacity: 0.8; }
-  100% { transform: translate(-14px,300px); opacity: 0; }
-}
-@keyframes shimmer {
-  0%,100% { opacity: 0; transform: scale(.45); }
-  50% { opacity: .9; transform: translateY(-7px) scale(1); }
+  0% { transform: translate(0, -18px); opacity: 0; }
+  20%, 75% { opacity: 0.7; }
+  100% { transform: translate(-14px, 300px); opacity: 0; }
 }
 .still .stage .sprite { animation: none; }
 .still #ambience, .stage.paused #ambience { display: none; }
-@media (prefers-reduced-motion: reduce) { #ambience { display: none; } }
 
-.portrait { width: 78px; height: 108px; overflow: hidden; border-radius: 8px; background: #332949; }
-.stage.close-up .sprite, .close-up .portrait img {
+@media (prefers-reduced-motion: reduce) {
+  .bubble, .stage .sprite { animation: none; }
+  .spark, #ambience { display: none; }
+}
+
+/* Close-up: keep the enlarged bitmap out of WebKit's flex sizing and scroll bounds. */
+
+.close-up .portrait img {
   position: relative;
   width: 160%;
   height: 160%;
   left: -30%;
   object-position: center top;
-  transform-origin: 50% 60%;
 }
-.stage.close-up { clip-path: inset(-22px -20px 0); }
-
-/* Keep the enlarged bitmap out of WebKit's flex sizing and scroll bounds. */
 .stage.close-up {
   overflow: clip;
-  clip-path: none;
   width: 280px;
   height: 320px;
 }
@@ -227,4 +291,5 @@ body[data-state="talking"] .sprite { animation-name: talking; animation-duration
   margin-left: -180px;
   width: 360px;
   height: 480px;
+  transform-origin: 50% 60%;
 }

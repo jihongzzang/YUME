@@ -1,12 +1,13 @@
 import { jumpHeight } from "./motion";
 import { getCurrentWindow, currentMonitor, availableMonitors, PhysicalPosition } from "@tauri-apps/api/window";
-import { enable as enableLogin, disable as disableLogin, isEnabled as loginEnabled } from "@tauri-apps/plugin-autostart";
+import { listen } from "@tauri-apps/api/event";
+import { invoke } from "@tauri-apps/api/core";
 import { pickLine, spriteFor, timeOfDay, type CharacterPack, type Line, type Scene, type Weather, type TimeOfDay } from "./domain";
-import { currentWeather, geocode, change, labels, type Report } from "./weather";
-import { bubblesToday, countBubble, loadSettings, saveSettings, loadPosition, savePosition, type Settings } from "./settings";
+import { currentWeather, change, headline, type Report } from "./weather";
+import { bubblesToday, countBubble, loadSettings, loadPosition, savePosition, type Settings } from "./settings";
 
-import { phrasePacks, linesFor } from "./study";
-import { cast, character, nextOutfit, dailyLook, dailyNames, wardrobeChoice, AUTO_DAILY, AUTO_CYCLE } from "./wardrobe";
+import { linesFor } from "./study";
+import { character, nextOutfit, spritePath, wardrobeChoice, AUTO_CYCLE } from "./wardrobe";
 const WEATHER_REFRESH_MS = 5 * 60_000;
 const BUBBLE_MS = 8_000;
 const HAPPY_MS = 3_000;
@@ -16,7 +17,6 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 const stage = $("stage");
 const sprite = $<HTMLImageElement>("sprite");
 const bubble = $<HTMLDivElement>("bubble");
-const panel = $<HTMLFormElement>("settings");
 
 /** Dev overrides for previewing states: ?weather=rain&hour=23 */
 const params = new URLSearchParams(location.search);
@@ -43,16 +43,12 @@ function rotateOutfit() {
   render();
 }
 
-function imagePath(id: string, mode: number, classic: string) {
-  const key = dailyLook(mode, forcedHour ?? new Date().getHours(), scene.weather, report?.temp);
-  return "/characters/" + id + "/" + (mode <= AUTO_DAILY ? "daily/" + key + ".png" : classic);
-}
 
 function render() {
   stage.classList.toggle("close-up", settings.closeUp);
   const state = scene.mood === "idle" && !bubble.hidden && !bubble.dataset.weather ? "talking" : spriteFor(scene);
   const sprites = pack.outfits?.[outfit - 1] ?? pack.sprites;
-  const path = imagePath(pack.id, choice(), sprites[state]);
+  const path = spritePath(pack.id, choice(), sprites[state], forcedHour ?? new Date().getHours(), scene.weather, report?.temp);
   if (sprite.getAttribute("src") !== path) sprite.src = path;
   sprite.alt = `${pack.name} (${state})`;
   document.body.dataset.state = state;
@@ -67,7 +63,7 @@ function setScene(next: Partial<Scene>) {
 }
 
 function say(reason: "auto" | "click" | "idle") {
-  if (reason === "idle" && (!bubble.hidden || !panel.hidden)) return;
+  if (reason === "idle" && !bubble.hidden) return;
   if (reason === "idle" && bubblesToday() >= settings.dailyBubbleCap) return;
   const line = pickLine(reason === "click" ? pack.reactions ?? pack.lines : linesFor(pack, settings.studyLang), scene, lastLine);
   if (!line) return;
@@ -96,22 +92,12 @@ function say(reason: "auto" | "click" | "idle") {
 let report: Report | undefined;
 let requestId = 0;
 let lastCheck = 0;
-let pendingAlert = "";
 let offline = false;
 
-function summary() {
-  if (!report) return offline ? "날씨 조회 실패" : "날씨 확인 중…";
-  return `${settings.place.name} · ${report.storm ? "뇌우" : labels[report.weather]} ${report.temp}°C`;
-}
-
 function showWeather(message = "") {
-  if (!panel.hidden) {
-    pendingAlert = message;
-    return;
-  }
   bubble.dataset.weather = "yes";
   const detail = report ? `체감 ${report.feels}° · 습도 ${report.humidity}%` : "";
-  bubble.textContent = [summary(), message || detail, offline && report ? "이전 정보 · 연결 확인 중" : ""].filter(Boolean).join("\n");
+  bubble.textContent = [headline(settings.place, report, offline), message || detail, offline && report ? "이전 정보 · 연결 확인 중" : ""].filter(Boolean).join("\n");
   bubble.hidden = false;
   clearTimeout(bubbleTimer);
   bubbleTimer = window.setTimeout(() => { bubble.hidden = true; render(); }, 10000);
@@ -121,19 +107,18 @@ function showWeather(message = "") {
 function ambience() {
   document.body.classList.toggle("still", !settings.effects);
   const host = $("ambience");
-  const kind = scene.weather === "rain" || scene.weather === "snow" ? scene.weather :
-    scene.time === "night" ? "night" : scene.weather;
+  // Only falling rain and snow; clear skies and night stay quiet.
+  const kind = scene.weather === "rain" || scene.weather === "snow" ? scene.weather : "";
   if (host.dataset.kind === kind) return;
   host.dataset.kind = kind;
   host.replaceChildren();
-  const symbol = {snow:"❄", rain:"", clear:"✦", hot:"☀", night:"✧", cloudy:"", unknown:""}[kind];
-  if (!symbol && kind !== "rain") return;
-  const count = kind === "rain" ? 14 : kind === "snow" ? 9 : 3;
+  if (!kind) return;
+  const symbol = kind === "snow" ? "❄" : "";
+  const count = kind === "rain" ? 10 : 7;
   for (let i=0; i<count; i++) {
     const dot = document.createElement("i");
     dot.textContent = symbol;
     dot.style.left = (6 + (i * 37) % 87) + "%";
-    dot.style.top = (i * 19 % 38) + "%";
     dot.style.animationDelay = (-i * 0.73) + "s";
     dot.style.animationDuration = ((kind === "rain" ? 0.9 : 4) * (1 + (i%5)/10)) + "s";
     host.append(dot);
@@ -144,7 +129,6 @@ async function refreshWeather(manual = false) {
   if (forcedWeather) return;
   const id = ++requestId;
   lastCheck = Date.now();
-  $("conditions").textContent = "날씨 확인 중…";
   const result = await currentWeather(settings.place);
   if (id !== requestId) return;
   offline = !result;
@@ -154,12 +138,6 @@ async function refreshWeather(manual = false) {
     setScene({ weather: result.weather });
     ambience();
   }
-  const time = report && new Date(report.at * 1000).toLocaleTimeString("ko-KR", {hour:"2-digit",minute:"2-digit"});
-  $("conditions").textContent = report
-    ? [summary(), `체감 ${report.feels}° · 습도 ${report.humidity}%`, `풍속 ${report.wind}km/h`,
-       report.chance === null ? "" : `2시간 내 최대 강수 확률 ${report.chance}%`,
-       `${time} 기준${offline ? " · 이전 정보" : ""}`].filter(Boolean).join("\n")
-    : summary();
   if ((manual && bubble.dataset.weather && !bubble.hidden) || (message && settings.weatherAlerts)) showWeather(message);
 }
 
@@ -254,130 +232,31 @@ function wirePointer() {
   });
   stage.addEventListener("contextmenu", (e) => {
     e.preventDefault();
-    openSettings();
+    if (isTauri) void invoke("open_settings");
   });
 }
 
-const person = $<HTMLSelectElement>("character");
-const clothes = $<HTMLSelectElement>("outfit");
-
-const closeUp = $<HTMLInputElement>("close-up");
-function preview() {
-  panel.classList.toggle("close-up", closeUp.checked);
-  const selected = character(person.value);
-  const index = Number(clothes.value);
-  const look = selected.outfits?.[index - 1] ?? selected.sprites;
-  $<HTMLImageElement>("preview").src = imagePath(selected.id, index, look.default);
-}
-
-function listOutfits() {
-  const selected = character(person.value);
-  const daily = selected.daily
-    ? [new Option("일상 · 시간과 날씨", String(AUTO_DAILY)), ...dailyNames.map((name, i) => new Option(name, String(-3 - i)))]
-    : [];
-  const cycle = selected.outfits?.length ? [new Option("자동 변경", String(AUTO_CYCLE))] : [];
-  clothes.replaceChildren(...daily, ...cycle,
-    ...selected.outfitNames.map((name, i) => new Option(name, String(i))));
-  clothes.value = String(wardrobeChoice(selected, settings.wardrobeChoices[selected.id]));
-  clothes.disabled = clothes.options.length < 2;
-  preview();
-}
-
-function openSettings() {
-  bounce?.cancel();
-  stage.classList.add("paused");
-  $<HTMLInputElement>("alerts").checked = settings.weatherAlerts;
-  $<HTMLInputElement>("effects").checked = settings.effects;
-  closeUp.checked = settings.closeUp;
-  person.value = pack.id;
-  listOutfits();
-  ($<HTMLInputElement>("city")).value = settings.place.name;
-  ($<HTMLSelectElement>("every")).value = String(settings.bubbleEveryMin);
-  ($<HTMLInputElement>("translate")).checked = settings.showTranslation;
-  ($<HTMLInputElement>("reading")).checked = settings.showReading;
-  $<HTMLSelectElement>("study").value = settings.studyLang;
-  $<HTMLParagraphElement>("city-status").textContent = "";
-  const login = $<HTMLInputElement>("login");
-  login.disabled = !isTauri;
-  if (isTauri) void loginEnabled().then(on => { login.checked = on; }, () => { login.disabled = true; });
-  panel.hidden = false;
-}
-
-function closeSettings() {
-  panel.hidden = true;
-  stage.classList.remove("paused");
-  if (pendingAlert && settings.weatherAlerts) showWeather(pendingAlert);
-  pendingAlert = "";
-}
-
-function wireSettings() {
-  $("refresh").onclick = () => void refreshWeather();
-  person.replaceChildren(...cast.map(p => new Option(p.name, p.id)));
-  $<HTMLSelectElement>("study").replaceChildren(
-    ...phrasePacks.map(p => new Option(`${p.name} 회화 ${p.lines.length}문장`, p.lang)),
-    new Option("캐릭터 대사만", ""),
-  );
-  person.onchange = listOutfits;
-  clothes.onchange = preview;
-  closeUp.onchange = preview;
-  panel.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const city = $<HTMLInputElement>("city").value.trim();
-    const status = $<HTMLParagraphElement>("city-status");
-    let place = settings.place;
-    if (city && city !== settings.place.name) {
-      status.textContent = "찾는 중…";
-      const found = await geocode(city).catch(() => null);
-      if (!found) {
-        status.textContent = "도시를 찾지 못했어요";
-        return;
-      }
-      place = found;
-    }
-    const selected = character(person.value);
-    if (place !== settings.place) {
-      requestId++;
-      report = undefined;
-      pendingAlert = "";
-      scene.weather = forcedWeather ?? "unknown";
-    }
-    settings = {
-      ...settings,
-      weatherAlerts: $<HTMLInputElement>("alerts").checked,
-      effects: $<HTMLInputElement>("effects").checked,
-
-      characterId: selected.id,
-      closeUp: closeUp.checked,
-      wardrobeChoices: { ...settings.wardrobeChoices, [selected.id]: Number(clothes.value) },
-      place,
-      bubbleEveryMin: Number($<HTMLSelectElement>("every").value),
-      showTranslation: $<HTMLInputElement>("translate").checked,
-      showReading: $<HTMLInputElement>("reading").checked,
-      studyLang: $<HTMLSelectElement>("study").value,
-    };
-    saveSettings(settings);
-    const login = $<HTMLInputElement>("login");
-    if (isTauri && !login.disabled) {
-      await (login.checked ? enableLogin() : disableLogin()).catch(() => {
-        $<HTMLParagraphElement>("city-status").textContent = "자동 실행 설정을 바꾸지 못했어요";
-      });
-    }
-    ambience();
-    if (pack !== selected) lastLine = undefined;
-    pack = selected;
-    outfit = nextOutfit(pack, -1, choice());
-    clearTimeout(happyTimer);
-    clearTimeout(bubbleTimer);
-    bubble.hidden = true;
-    scene.mood = "idle";
-    render();
-    closeSettings();
-    scheduleIdle();
-    await refreshWeather();
-  });
-  $("close").addEventListener("click", () => closeSettings());
-  $("quit").addEventListener("click", () => isTauri && getCurrentWindow().close());
-  window.addEventListener("keydown", (e) => e.key === "Escape" && closeSettings());
+/** Settings are edited in their own window, which sends the saved result here. */
+function applySettings(next: Settings) {
+  const moved = next.place.latitude !== settings.place.latitude || next.place.longitude !== settings.place.longitude;
+  settings = next;
+  if (moved) {
+    requestId++;
+    report = undefined;
+    scene.weather = forcedWeather ?? "unknown";
+  }
+  const selected = character(settings.characterId);
+  if (pack !== selected) lastLine = undefined;
+  pack = selected;
+  outfit = nextOutfit(pack, -1, choice());
+  clearTimeout(happyTimer);
+  clearTimeout(bubbleTimer);
+  bubble.hidden = true;
+  scene.mood = "idle";
+  ambience();
+  render();
+  scheduleIdle();
+  void refreshWeather();
 }
 
 let idleTimer: number | undefined;
@@ -393,9 +272,11 @@ async function main() {
   render();
   ambience();
   wirePointer();
-  wireSettings();
   await placeWindow();
-  if (isTauri) void getCurrentWindow().listen("open-settings", () => openSettings());
+  if (isTauri) {
+    void listen<Settings>("settings-changed", ({ payload }) => applySettings(payload));
+    void listen("refresh-weather", () => void refreshWeather());
+  }
   say("auto");
   void refreshWeather();
   const resume = () => {
@@ -406,7 +287,7 @@ async function main() {
   document.addEventListener("visibilitychange", resume);
   setInterval(resume, 15_000);
   setInterval(() => setScene({ time: currentTime() }), 60_000);
-  setInterval(() => { if (bubble.hidden && panel.hidden) rotateOutfit(); }, 5 * 60_000);
+  setInterval(() => { if (bubble.hidden) rotateOutfit(); }, 5 * 60_000);
   scheduleIdle();
 }
 

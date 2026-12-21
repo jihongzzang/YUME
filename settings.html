@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>YUME 설정</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="module" src="/src/settings-window.ts" defer></script>
+  </head>
+  <body class="settings-window">
+    <form id="settings" class="settings">
+      <header data-tauri-drag-region>설정</header>
+      <section class="wardrobe">
+        <div class="portrait"><img id="preview" alt="" /></div>
+        <div>
+          <label>캐릭터<select id="character"></select></label>
+          <label>의상<select id="outfit"></select></label>
+          <label class="check"><input type="checkbox" id="close-up" /> 가까이 크게 보기</label>
+        </div>
+      </section>
+
+      <section>
+        <h2>날씨</h2>
+        <div class="forecast">
+          <div id="conditions" aria-live="polite"></div>
+          <button type="button" id="refresh" class="link">다시 조회</button>
+        </div>
+        <label>도시 <input id="city" autocomplete="off" /></label>
+        <p id="city-status" class="status"></p>
+        <label class="check"><input type="checkbox" id="alerts" /> 날씨가 바뀌면 알려 주기</label>
+        <label class="check"><input type="checkbox" id="effects" /> 날씨 효과와 움직임</label>
+      </section>
+
+      <section>
+        <h2>말풍선</h2>
+        <label>배울 문장 <select id="study"></select></label>
+        <label>
+          혼잣말
+          <select id="every">
+            <option value="15">15분마다</option>
+            <option value="30">30분마다</option>
+            <option value="45">45분마다</option>
+            <option value="60">1시간마다</option>
+            <option value="0">끄기</option>
+          </select>
+        </label>
+        <label class="check"><input id="reading" type="checkbox" /> 읽는 법 (한글 발음)</label>
+        <label class="check"><input id="translate" type="checkbox" /> 한국어 뜻</label>
+      </section>
+
+      <section>
+        <h2>앱</h2>
+        <label class="check"><input id="login" type="checkbox" /> 맥을 켜면 함께 시작</label>
+      </section>
+
+      <p class="credit">날씨 Open-Meteo · GeoNames (CC BY 4.0)</p>
+
+      <div class="actions">
+        <button type="button" id="quit" class="quit">종료</button>
+        <span></span>
+        <button type="button" id="close">닫기</button>
+        <button type="submit" class="primary">저장</button>
+      </div>
+    </form>
+  </body>
+</html>

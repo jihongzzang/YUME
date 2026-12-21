@@ -37,3 +37,8 @@ export function dailyLook(choice: number, hour: number, weather: string, temp?: 
   if (weather === "hot") return "hot";
   return "day";
 }
+
+/** Image URL for a wardrobe choice; daily looks depend on the hour and the weather. */
+export function spritePath(id: string, choice: number, classic: string, hour: number, weather: string, temp?: number) {
+  return `/characters/${id}/` + (choice <= AUTO_DAILY ? `daily/${dailyLook(choice, hour, weather, temp)}.png` : classic);
+}

@@ -70,3 +70,21 @@ export function change(old: Report | undefined, now: Report): string {
     return `두 시간 내 강수 확률이 최대 ${now.chance}%로 올랐어요`;
   return "";
 }
+
+/** "서울 · 비 14°C", or a status while there is no report. */
+export function headline(place: Place, report: Report | undefined, offline: boolean): string {
+  if (!report) return offline ? "날씨 조회 실패" : "날씨 확인 중…";
+  return `${place.name} · ${report.storm ? "뇌우" : labels[report.weather]} ${report.temp}°C`;
+}
+
+/** Multi-line conditions shown in settings. */
+export function details(place: Place, report: Report | undefined, offline: boolean): string {
+  if (!report) return headline(place, report, offline);
+  const time = new Date(report.at * 1000).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" });
+  const chance = report.chance === null ? "" : `강수 확률 ${report.chance}% · `;
+  return [
+    headline(place, report, offline),
+    `체감 ${report.feels}° · 습도 ${report.humidity}% · 바람 ${report.wind}km/h`,
+    `${chance}${time} 기준${offline ? " · 이전 정보" : ""}`,
+  ].join("\n");
+}
