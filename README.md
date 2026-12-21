@@ -1,6 +1,6 @@
 # YUME
 
-[한국어](README.ko.md) · [Download for Apple Silicon](https://github.com/jihongzzang/YUME/releases/download/v0.9.0/YUME-0.9.0-macOS-arm64.zip) · [Release notes](https://github.com/jihongzzang/YUME/releases/tag/v0.9.0)
+[한국어](README.ko.md) · [Download for Apple Silicon](https://github.com/jihongzzang/YUME/releases/download/v0.9.1/YUME-0.9.1-macOS-arm64.zip) · [Release notes](https://github.com/jihongzzang/YUME/releases/tag/v0.9.1)
 
 A small companion that lives at the bottom of your Mac screen. Luna changes with the weather and the time of day, and a click gets you a short Japanese phrase with a Korean pronunciation guide and translation.
 
@@ -10,7 +10,7 @@ A small companion that lives at the bottom of your Mac screen. Luna changes with
 
 Weather data by [Open-Meteo](https://open-meteo.com/)
 
-**Public alpha · v0.9.0.** The interface is in Korean. It needs no account, API key or AI model, and the dialogue is scripted. It has been tested on Apple Silicon Macs only. Windows, Linux and Intel Macs are untested.
+**Public alpha · v0.9.1.** The interface is in Korean. It needs no account, API key or AI model, and the dialogue is scripted. It has been tested on Apple Silicon Macs only. Windows, Linux and Intel Macs are untested.
 
 ## Try it
 

@@ -1,4 +1,4 @@
-YUME 0.9.0 — third-party notices
+YUME 0.9.1 — third-party notices
 Weather and city data: https://open-meteo.com/ and https://www.geonames.org/ (https://creativecommons.org/licenses/by/4.0/). YUME calculates conditions and alerts.
 @tauri-apps/api, @tauri-apps/plugin-autostart — see docs/TAURI-MIT.txt
 Rust dependencies for aarch64-apple-darwin, including build dependencies. Crate sources and licenses are linked below.

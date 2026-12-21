@@ -1,6 +1,6 @@
 # YUME 유메
 
-[English](README.md) · [Apple Silicon Mac용 다운로드](https://github.com/jihongzzang/YUME/releases/download/v0.9.0/YUME-0.9.0-macOS-arm64.zip) · [설치 안내](docs/INSTALL.md)
+[English](README.md) · [Apple Silicon Mac용 다운로드](https://github.com/jihongzzang/YUME/releases/download/v0.9.1/YUME-0.9.1-macOS-arm64.zip) · [설치 안내](docs/INSTALL.md)
 
 맥 화면 아래쪽에 사는 작은 캐릭터예요. 루나는 날씨와 시간에 따라 모습이 바뀌고, 클릭하면 짧은 일본어 대사를 한글 발음, 뜻과 함께 보여줍니다.
 
@@ -10,7 +10,7 @@
 
 날씨 제공 [Open-Meteo](https://open-meteo.com/)
 
-**v0.9.0 공개 알파** · 한국어 화면 · Apple Silicon Mac에서 확인했습니다. Intel Mac과 Windows, Linux는 검증하지 않았습니다. 계정이나 AI 키 없이, 미리 작성한 대사로 작동합니다.
+**v0.9.1 공개 알파** · 한국어 화면 · Apple Silicon Mac에서 확인했습니다. Intel Mac과 Windows, Linux는 검증하지 않았습니다. 계정이나 AI 키 없이, 미리 작성한 대사로 작동합니다.
 
 ## 처음 실행하면
 
