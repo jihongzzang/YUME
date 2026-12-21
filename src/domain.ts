@@ -1,6 +1,9 @@
 export type Weather = "clear" | "cloudy" | "rain" | "snow" | "hot" | "unknown";
 export type TimeOfDay = "morning" | "day" | "evening" | "night";
 export type Mood = "idle" | "happy";
+/** One-off situations Luna announces once: bad air, strong sun, a public holiday. */
+export type Notice = "air-bad" | "air-very-bad" | "uv-high" | "holiday";
+export const NOTICES: readonly Notice[] = ["air-bad", "air-very-bad", "uv-high", "holiday"];
 
 export type SpriteState =
   | "default"
@@ -13,7 +16,7 @@ export type SpriteState =
   | "talking";
 
 export interface Line {
-  when?: { weather?: Weather[]; time?: TimeOfDay[] };
+  when?: { weather?: Weather[]; time?: TimeOfDay[]; notice?: Notice[] };
   /** The phrase in the language being learned. */
   text: string;
   /** How to read `text`, written in Hangul for Korean beginners. */
@@ -40,6 +43,8 @@ export interface Scene {
   weather: Weather;
   time: TimeOfDay;
   mood: Mood;
+  /** Set only while announcing a notice; notice lines never appear otherwise. */
+  notice?: Notice;
 }
 
 const HOT_CELSIUS = 28;
@@ -81,9 +86,11 @@ export function spriteFor(scene: Scene): SpriteState {
 function specificity(line: Line, scene: Scene): number {
   const w = line.when?.weather;
   const t = line.when?.time;
+  const n = line.when?.notice;
   if (w && !w.includes(scene.weather)) return -1;
   if (t && !t.includes(scene.time)) return -1;
-  return (w ? 1 : 0) + (t ? 1 : 0);
+  if (n ? !scene.notice || !n.includes(scene.notice) : scene.notice) return -1;
+  return (w ? 1 : 0) + (t ? 1 : 0) + (n ? 1 : 0);
 }
 
 /** Most specific matching lines win; random among them, avoiding an immediate repeat. */

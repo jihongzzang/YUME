@@ -18,3 +18,19 @@ test("forecast, wind, freezing and lightning alert on crossing", () => {
   expect(change(base,next({temp:-1}))).toContain("0도");
   expect(change(base,next({storm:true}))).toContain("번개");
 });
+
+import { airLevel, airNotice } from "./weather";
+test("air bands follow the Korean standard, worst pollutant wins", () => {
+  expect(airLevel(15, 30)).toBe("좋음");
+  expect(airLevel(16, 30)).toBe("보통");
+  expect(airLevel(36, 10)).toBe("나쁨");
+  expect(airLevel(10, 151)).toBe("매우 나쁨");
+});
+test("bad air beats strong sun, and sun only counts around midday", () => {
+  const air = { pm25: 50, pm10: 60, uv: 9, level: airLevel(50, 60) };
+  expect(airNotice(air, 12)?.notice).toBe("air-bad");
+  const clean = { ...air, pm25: 5, pm10: 10, level: airLevel(5, 10) };
+  expect(airNotice(clean, 12)?.notice).toBe("uv-high");
+  expect(airNotice(clean, 18)).toBeNull();
+  expect(airNotice({ ...clean, uv: 5 }, 12)).toBeNull();
+});

@@ -20,6 +20,7 @@ export interface Settings {
 const KEY = "yume.settings.v1";
 const COUNT_KEY = "yume.bubbles.v1";
 const POSITION_KEY = "yume.position.v1";
+const NOTICE_KEY = "yume.notices.v1";
 
 export const DEFAULT_SETTINGS: Settings = {
   closeUp: false,
@@ -27,7 +28,7 @@ export const DEFAULT_SETTINGS: Settings = {
   weatherAlerts: true,
   effects: true,
   characterId: "luna",
-  place: { name: "서울", latitude: 37.5665, longitude: 126.978 },
+  place: { name: "서울", latitude: 37.5665, longitude: 126.978, country: "KR" },
   bubbleEveryMin: 45,
   showTranslation: true,
   showReading: true,
@@ -38,7 +39,11 @@ export const DEFAULT_SETTINGS: Settings = {
 export function loadSettings(): Settings {
   try {
     const raw = localStorage.getItem(KEY);
-    return raw ? { ...DEFAULT_SETTINGS, ...JSON.parse(raw) } : DEFAULT_SETTINGS;
+    const s: Settings = raw ? { ...DEFAULT_SETTINGS, ...JSON.parse(raw) } : DEFAULT_SETTINGS;
+    // Places saved before 0.9.2 have no country; the default Seoul is the only one we can infer.
+    const d = DEFAULT_SETTINGS.place;
+    if (!s.place.country && s.place.latitude === d.latitude && s.place.longitude === d.longitude) s.place = d;
+    return s;
   } catch {
     return DEFAULT_SETTINGS;
   }
@@ -79,5 +84,23 @@ export function loadPosition(): Position | null {
 export function savePosition(p: Position): void {
   try {
     localStorage.setItem(POSITION_KEY, JSON.stringify(p));
+  } catch {}
+}
+
+/** Notices already announced today, so each appears at most once a day. */
+export function noticeShown(key: string): boolean {
+  try {
+    const { date, keys } = JSON.parse(localStorage.getItem(NOTICE_KEY) ?? "{}");
+    return date === today() && Array.isArray(keys) && keys.includes(key);
+  } catch {
+    return false;
+  }
+}
+
+export function markNotice(key: string): void {
+  try {
+    const { date, keys } = JSON.parse(localStorage.getItem(NOTICE_KEY) ?? "{}");
+    const shown = date === today() && Array.isArray(keys) ? keys : [];
+    localStorage.setItem(NOTICE_KEY, JSON.stringify({ date: today(), keys: [...shown, key] }));
   } catch {}
 }

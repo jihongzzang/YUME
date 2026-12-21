@@ -31,9 +31,9 @@ YUME has no Dock icon. Use its menu bar icon to hide Luna during a screen share,
 
 She picks one of eight sprites from the current state. A click makes her happy for a moment. From 23:00 to 05:00 she gets sleepy. Otherwise the weather decides: sunny, rain, snow, heat (28 °C or more) or a default pose.
 
-The app checks the weather about every five minutes. When rain or snow starts or stops, a thunderstorm begins, the wind picks up, the temperature drops below zero or jumps by 3 °C, or the chance of rain in the next two hours reaches 60%, she mentions it in a speech bubble. Alerts appear in the app, not in Notification Center.
+The app checks the weather and air quality about every five minutes. When rain or snow starts or stops, a thunderstorm begins, the wind picks up, the temperature drops below zero or jumps by 3 °C, or the chance of rain in the next two hours reaches 60%, she mentions it in a speech bubble. Once a day she also warns about bad air (Korean fine-dust bands), strong midday sun (UV index 6+) and greets you on public holidays, with a Japanese line and the numbers behind it. Alerts appear in the app, not in Notification Center.
 
-Besides Luna's own lines, a pack of 334 everyday Japanese phrases follows the weather and the time of day: greetings, food, travel, shopping and small encouragements. Each phrase has a Hangul reading and a Korean meaning. You can switch the pack off or hide the reading or the meaning in settings. [Add phrases](CONTRIBUTING.md#add-phrases).
+Besides Luna's own lines, a pack of 354 everyday Japanese phrases follows the weather and the time of day: greetings, food, travel, shopping and small encouragements. Each phrase has a Hangul reading and a Korean meaning. You can switch the pack off or hide the reading or the meaning in settings. [Add phrases](CONTRIBUTING.md#add-phrases).
 
 ## Build locally
 
@@ -55,8 +55,8 @@ A character is a JSON pack in `src/packs/` plus eight transparent PNGs. A pack c
 
 ## Data and licensing
 
-Settings and the daily bubble count stay on the device. Searching for a city sends its name to Open-Meteo. While the app runs, weather updates send the selected city's coordinates about every five minutes. The app does not use GPS. Weather data may lag actual conditions.
+Settings and the daily bubble count stay on the device. Searching for a city sends its name to Open-Meteo. While the app runs, weather and air-quality updates send the selected city's coordinates to Open-Meteo about every five minutes, and the holiday check sends the city's country code and year to [Nager.Date](https://date.nager.at/). The app does not use GPS. Weather data may lag actual conditions.
 
-[Open-Meteo](https://open-meteo.com/) and [GeoNames](https://www.geonames.org/) supply data under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). YUME groups conditions into sprite states and calculates alerts. The [free API terms](https://open-meteo.com/en/terms) restrict commercial use.
+[Open-Meteo](https://open-meteo.com/) and [GeoNames](https://www.geonames.org/) supply data under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Air quality contains modified Copernicus Atmosphere Monitoring Service information. Holidays come from [Nager.Date](https://date.nager.at/). YUME groups conditions into sprite states and calculates alerts. The [free API terms](https://open-meteo.com/en/terms) restrict commercial use.
 
 [MIT code](LICENSE) · [Character pack terms](ASSETS.md) · [Third-party notices](docs/THIRD-PARTY.txt) · [Contributing](CONTRIBUTING.md)

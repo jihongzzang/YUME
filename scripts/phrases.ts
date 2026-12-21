@@ -5,7 +5,7 @@
 import kuromoji from "kuromoji";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import type { Line, TimeOfDay, Weather } from "../src/domain";
+import { NOTICES, type Line, type Notice, type TimeOfDay, type Weather } from "../src/domain";
 import type { PhrasePack } from "../src/study";
 import { kanaToHangul } from "./hangul";
 
@@ -48,12 +48,14 @@ function parseWhen(tags: string): Line["when"] {
   if (tags === "*") return undefined;
   const weather: Weather[] = [];
   const time: TimeOfDay[] = [];
+  const notice: Notice[] = [];
   for (const tag of tags.split(",")) {
     if (WEATHER.has(tag)) weather.push(tag as Weather);
     else if (TIME.has(tag)) time.push(tag as TimeOfDay);
+    else if ((NOTICES as readonly string[]).includes(tag)) notice.push(tag as Notice);
     else throw new Error(`Unknown tag "${tag}"`);
   }
-  return { ...(weather.length && { weather }), ...(time.length && { time }) };
+  return { ...(weather.length && { weather }), ...(time.length && { time }), ...(notice.length && { notice }) };
 }
 
 export async function build(lang: string): Promise<PhrasePack> {

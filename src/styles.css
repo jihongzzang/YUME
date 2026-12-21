@@ -146,6 +146,7 @@ body:has(.stage.close-up) .bubble { margin-bottom: -64px; }
 .bubble .text { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
 .bubble .read { margin-top: 3px; font-size: 12.5px; color: var(--ink-2); }
 .bubble .ko { margin-top: 1px; font-size: 12px; color: var(--ink-3); }
+.bubble .detail { margin-top: 6px; padding-top: 6px; border-top: 0.5px solid var(--glass-edge); font-size: 11.5px; color: var(--ink-2); }
 .bubble[data-weather] { font-size: 12.5px; text-align: left; color: var(--ink-2); }
 @keyframes pop {
   from { transform: translateY(6px) scale(0.9); opacity: 0; }

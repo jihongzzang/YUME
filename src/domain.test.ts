@@ -103,3 +103,12 @@ test("all daily poses exist for every character", async () => {
     expect(file.size).toBeGreaterThan(10000);
   }
 });
+
+test("notice lines appear only for their notice, and a notice uses only notice lines", () => {
+  const mask: Line = { when: { notice: ["air-bad"] }, text: "マスク", read: "마스쿠", ko: "마스크" };
+  const hello: Line = { text: "こんにちは", read: "곤니치와", ko: "안녕" };
+  const scene = { weather: "clear", time: "day", mood: "idle" } as const;
+  expect(pickLine([mask, hello], scene)).toBe(hello);
+  expect(pickLine([mask, hello], { ...scene, notice: "air-bad" })).toBe(mask);
+  expect(pickLine([mask, hello], { ...scene, notice: "holiday" })).toBeUndefined();
+});

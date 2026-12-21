@@ -3,7 +3,7 @@ import { emit } from "@tauri-apps/api/event";
 import { invoke } from "@tauri-apps/api/core";
 import { enable as enableLogin, disable as disableLogin, isEnabled as loginEnabled } from "@tauri-apps/plugin-autostart";
 import { loadSettings, saveSettings } from "./settings";
-import { currentWeather, details, geocode } from "./weather";
+import { currentAir, currentWeather, details, geocode } from "./weather";
 import { phrasePacks } from "./study";
 import { cast, character, dailyNames, spritePath, wardrobeChoice, AUTO_CYCLE, AUTO_DAILY } from "./wardrobe";
 
@@ -39,8 +39,8 @@ function listOutfits() {
 
 async function showConditions() {
   $("conditions").textContent = "날씨 확인 중…";
-  const report = await currentWeather(settings.place);
-  $("conditions").textContent = details(settings.place, report ?? undefined, !report);
+  const [report, air] = await Promise.all([currentWeather(settings.place), currentAir(settings.place)]);
+  $("conditions").textContent = details(settings.place, report ?? undefined, !report, air);
 }
 
 function fill() {
