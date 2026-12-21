@@ -17,6 +17,7 @@ export interface Settings {
 
 const KEY = "yume.settings.v1";
 const COUNT_KEY = "yume.bubbles.v1";
+const POSITION_KEY = "yume.position.v1";
 
 export const DEFAULT_SETTINGS: Settings = {
   closeUp: false,
@@ -58,4 +59,22 @@ export function bubblesToday(): number {
 
 export function countBubble(): void {
   localStorage.setItem(COUNT_KEY, JSON.stringify({ date: today(), count: bubblesToday() + 1 }));
+}
+
+export interface Position { x: number; y: number }
+
+/** Last window position in physical pixels. */
+export function loadPosition(): Position | null {
+  try {
+    const { x, y } = JSON.parse(localStorage.getItem(POSITION_KEY) ?? "null") ?? {};
+    return Number.isFinite(x) && Number.isFinite(y) ? { x, y } : null;
+  } catch {
+    return null;
+  }
+}
+
+export function savePosition(p: Position): void {
+  try {
+    localStorage.setItem(POSITION_KEY, JSON.stringify(p));
+  } catch {}
 }

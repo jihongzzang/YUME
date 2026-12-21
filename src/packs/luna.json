@@ -11,6 +11,7 @@
     "happy": "sprites/happy.png",
     "talking": "sprites/talking.png"
   },
+  "accent": { "symbol": "♥", "color": "#ff85b7" },
   "outfitNames": [
     "캐주얼"
   ],

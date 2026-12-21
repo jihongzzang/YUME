@@ -31,6 +31,8 @@ export interface CharacterPack {
   daily?: boolean;
   lines: Line[];
   reactions?: Line[];
+  /** Symbol and color of the sparks that fly when the character is clicked. */
+  accent?: { symbol: string; color: string };
 }
 
 export interface Scene {

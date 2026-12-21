@@ -1,6 +1,6 @@
 [package]
 name = "desktop"
-version = "0.8.0"
+version = "0.9.0"
 description = "YUME desktop companion prototype"
 authors = ["YUME contributors"]
 license = "MIT"
@@ -19,7 +19,8 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-tauri = { version = "2", features = ["macos-private-api"] }
+tauri = { version = "2", features = ["macos-private-api", "tray-icon"] }
+tauri-plugin-autostart = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 

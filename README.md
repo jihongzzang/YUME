@@ -1,6 +1,6 @@
 # YUME
 
-[한국어](README.ko.md) · [Download for Apple Silicon](https://github.com/jihongzzang/YUME/releases/download/v0.8.0/YUME-0.8.0-macOS-arm64.zip) · [Release notes](https://github.com/jihongzzang/YUME/releases/tag/v0.8.0)
+[한국어](README.ko.md) · [Download for Apple Silicon](https://github.com/jihongzzang/YUME/releases/download/v0.9.0/YUME-0.9.0-macOS-arm64.zip) · [Release notes](https://github.com/jihongzzang/YUME/releases/tag/v0.9.0)
 
 A small companion that lives at the bottom of your Mac screen. Luna changes with the weather and the time of day, and a click gets you a short Japanese phrase with a Korean pronunciation guide and translation.
 
@@ -8,7 +8,7 @@ A small companion that lives at the bottom of your Mac screen. Luna changes with
 
 Weather data by [Open-Meteo](https://open-meteo.com/)
 
-**Public alpha · v0.8.0.** The interface is in Korean. It needs no account, API key or AI model, and the dialogue is scripted. It has been tested on Apple Silicon Macs only. Windows, Linux and Intel Macs are untested.
+**Public alpha · v0.9.0.** The interface is in Korean. It needs no account, API key or AI model, and the dialogue is scripted. It has been tested on Apple Silicon Macs only. Windows, Linux and Intel Macs are untested.
 
 ## Try it
 
@@ -21,7 +21,9 @@ Weather data by [Open-Meteo](https://open-meteo.com/)
 | Click | A short hop, a heart effect and a Japanese phrase |
 | Drag | Move the transparent, always-on-top window |
 | Shift-click | Show the current weather and request an update |
-| Right-click | City, speech, reading and translation, motion and alert settings, or quit (종료) |
+| Right-click | City, speech, reading and translation, motion, alert and launch-at-login settings, or quit (종료) |
+
+YUME has no Dock icon. Use its menu bar icon to hide Luna during a screen share, show her again, open settings or quit. She remembers where you left her.
 
 ## What Luna does
 

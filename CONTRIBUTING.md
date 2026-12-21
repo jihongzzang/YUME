@@ -22,6 +22,7 @@ A more specific match takes priority. Optional `reactions` are used on click. Fo
 2. Put eight transparent PNGs under `public/characters/<id>/sprites/`: default, sunny, rain, snow, hot, sleepy, happy and talking. Keep the same canvas size, position and scale across all eight so only the expression, pose and props change.
 3. Optional extras. The settings menu shows only what a pack provides.
    - **More outfits:** add `outfits`, a list of extra sprite sets with the same eight keys, and one name per outfit in `outfitNames` (the first name belongs to `sprites`). With two or more outfits an automatic rotation option appears.
+   - **Click sparks:** set `"accent": { "symbol": "♥", "color": "#ff85b7" }` to choose the symbol and color that fly out on a click.
    - **Time-and-weather wardrobe:** set `"daily": true` and add `daily/morning.png`, `day`, `evening`, `night`, `rain`, `hot`, `cold` and `bath` under `public/characters/<id>/`.
 4. Import the pack and add it to `cast` in [wardrobe.ts](src/wardrobe.ts). Run `npm test`. The tests check that every sprite the pack names exists and is a transparent PNG.
 

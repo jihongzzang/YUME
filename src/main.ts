@@ -1,8 +1,9 @@
 import { jumpHeight } from "./motion";
-import { getCurrentWindow, currentMonitor, PhysicalPosition } from "@tauri-apps/api/window";
+import { getCurrentWindow, currentMonitor, availableMonitors, PhysicalPosition } from "@tauri-apps/api/window";
+import { enable as enableLogin, disable as disableLogin, isEnabled as loginEnabled } from "@tauri-apps/plugin-autostart";
 import { pickLine, spriteFor, timeOfDay, type CharacterPack, type Line, type Scene, type Weather, type TimeOfDay } from "./domain";
 import { currentWeather, geocode, change, labels, type Report } from "./weather";
-import { bubblesToday, countBubble, loadSettings, saveSettings, type Settings } from "./settings";
+import { bubblesToday, countBubble, loadSettings, saveSettings, loadPosition, savePosition, type Settings } from "./settings";
 
 import { cast, character, nextOutfit, dailyLook, dailyNames, wardrobeChoice, AUTO_DAILY, AUTO_CYCLE } from "./wardrobe";
 const WEATHER_REFRESH_MS = 5 * 60_000;
@@ -162,41 +163,47 @@ async function refreshWeather(manual = false) {
 }
 
 
-async function placeAtBottomRight() {
+/** Restore the last position if it is still on a connected display, else sit at the bottom right. */
+async function placeWindow() {
   if (!isTauri) return;
   const win = getCurrentWindow();
-  const monitor = await currentMonitor();
-  if (!monitor) return;
-  const { position, size } = monitor.workArea;
   const outer = await win.outerSize();
-  const margin = Math.round(MARGIN * monitor.scaleFactor);
-  await win.setPosition(
-    new PhysicalPosition(position.x + size.width - outer.width - margin, position.y + size.height - outer.height),
-  );
+  const saved = loadPosition();
+  const monitors = await availableMonitors();
+  const onScreen = saved && monitors.some(({ workArea: { position: p, size } }) =>
+    saved.x >= p.x && saved.y >= p.y && saved.x + outer.width / 2 <= p.x + size.width && saved.y + outer.height / 2 <= p.y + size.height);
+  if (onScreen) {
+    await win.setPosition(new PhysicalPosition(saved.x, saved.y));
+  } else {
+    const monitor = await currentMonitor();
+    if (monitor) {
+      const { position, size } = monitor.workArea;
+      const margin = Math.round(MARGIN * monitor.scaleFactor);
+      await win.setPosition(
+        new PhysicalPosition(position.x + size.width - outer.width - margin, position.y + size.height - outer.height),
+      );
+    }
+  }
+  let saveTimer: number | undefined;
+  await win.onMoved(({ payload }) => {
+    clearTimeout(saveTimer);
+    saveTimer = window.setTimeout(() => savePosition({ x: payload.x, y: payload.y }), 500);
+  });
 }
 
 const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 let bounce: Animation | undefined;
 reduced.addEventListener("change", () => bounce?.cancel());
 
-const accents: Record<string, [string, string, number, number]> = {
-  luna: ["♥", "#ff85b7", 1, 2],
-  rei: ["♦", "#ff5267", 0.55, -1.8],
-  yuki: ["❄", "#ade7ff", 0.45, 0.8],
-  mimi: ["♫", "#ff8be5", 1.25, 3],
-  elise: ["✧", "#d59bff", 0.7, -2],
-  akane: ["✿", "#ff995a", 1.1, -3],
-};
-
 function jump() {
-  const [symbol, color, lift, tilt] = accents[pack.id] ?? accents.luna;
+  const { symbol, color } = pack.accent ?? { symbol: "♥", color: "#ff85b7" };
   if (reduced.matches || !settings.effects) return;
   bounce?.cancel();
   // Sample a ballistic arc, with a smaller rebound after landing.
   const frames: Keyframe[] = [];
   for (let i = 0; i <= 32; i++) {
     const height = jumpHeight(0.52 * i / 32);
-    frames.push({ transform: `translateY(-${height * lift}px) rotate(${tilt * height / 12}deg)` });
+    frames.push({ transform: `translateY(-${height}px) rotate(${height / 6}deg)` });
   }
   bounce = sprite.animate(frames, { duration: 520 });
   for (const side of [-1, 1]) {
@@ -288,6 +295,9 @@ function openSettings() {
   ($<HTMLInputElement>("translate")).checked = settings.showTranslation;
   ($<HTMLInputElement>("reading")).checked = settings.showReading;
   $<HTMLParagraphElement>("city-status").textContent = "";
+  const login = $<HTMLInputElement>("login");
+  login.disabled = !isTauri;
+  if (isTauri) void loginEnabled().then(on => { login.checked = on; }, () => { login.disabled = true; });
   panel.hidden = false;
 }
 
@@ -339,6 +349,12 @@ function wireSettings() {
       showReading: $<HTMLInputElement>("reading").checked,
     };
     saveSettings(settings);
+    const login = $<HTMLInputElement>("login");
+    if (isTauri && !login.disabled) {
+      await (login.checked ? enableLogin() : disableLogin()).catch(() => {
+        $<HTMLParagraphElement>("city-status").textContent = "자동 실행 설정을 바꾸지 못했어요";
+      });
+    }
     ambience();
     if (pack !== selected) lastLine = undefined;
     pack = selected;
@@ -371,7 +387,8 @@ async function main() {
   ambience();
   wirePointer();
   wireSettings();
-  await placeAtBottomRight();
+  await placeWindow();
+  if (isTauri) void getCurrentWindow().listen("open-settings", () => openSettings());
   say("auto");
   void refreshWeather();
   const resume = () => {

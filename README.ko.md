@@ -1,6 +1,6 @@
 # YUME 유메
 
-[English](README.md) · [Apple Silicon Mac용 다운로드](https://github.com/jihongzzang/YUME/releases/download/v0.8.0/YUME-0.8.0-macOS-arm64.zip) · [설치 안내](docs/INSTALL.md)
+[English](README.md) · [Apple Silicon Mac용 다운로드](https://github.com/jihongzzang/YUME/releases/download/v0.9.0/YUME-0.9.0-macOS-arm64.zip) · [설치 안내](docs/INSTALL.md)
 
 맥 화면 아래쪽에 사는 작은 캐릭터예요. 루나는 날씨와 시간에 따라 모습이 바뀌고, 클릭하면 짧은 일본어 대사를 한글 발음, 뜻과 함께 보여줍니다.
 
@@ -8,7 +8,7 @@
 
 날씨 제공 [Open-Meteo](https://open-meteo.com/)
 
-**v0.8.0 공개 알파** · 한국어 화면 · Apple Silicon Mac에서 확인했습니다. Intel Mac과 Windows, Linux는 검증하지 않았습니다. 계정이나 AI 키 없이, 미리 작성한 대사로 작동합니다.
+**v0.9.0 공개 알파** · 한국어 화면 · Apple Silicon Mac에서 확인했습니다. Intel Mac과 Windows, Linux는 검증하지 않았습니다. 계정이나 AI 키 없이, 미리 작성한 대사로 작동합니다.
 
 ## 처음 실행하면
 
@@ -19,7 +19,9 @@
 | 클릭 | 가볍게 뛰며 하트와 일본어 한마디 |
 | 드래그 | 위치 이동 |
 | Shift + 클릭 | 현재 날씨 확인 |
-| 오른쪽 클릭 | 도시·말풍선·읽는 법·뜻·움직임·알림 설정 및 종료 |
+| 오른쪽 클릭 | 도시·말풍선·읽는 법·뜻·움직임·알림·자동 실행 설정 및 종료 |
+
+Dock에는 아이콘이 없습니다. 메뉴 막대 아이콘으로 화면 공유 중에 루나를 숨기거나 다시 보이고, 설정을 열거나 종료할 수 있어요. 루나는 마지막으로 놓아 둔 자리를 기억합니다.
 
 ## 루나의 하루
 
