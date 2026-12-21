@@ -70,7 +70,7 @@ body[data-state="talking"] .sprite { animation-name: talking; animation-duration
 .bubble p {
   margin: 0;
 }
-.bubble .ja {
+.bubble .text {
   font-size: 15px;
 }
 .bubble .read {

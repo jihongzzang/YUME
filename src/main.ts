@@ -5,6 +5,7 @@ import { pickLine, spriteFor, timeOfDay, type CharacterPack, type Line, type Sce
 import { currentWeather, geocode, change, labels, type Report } from "./weather";
 import { bubblesToday, countBubble, loadSettings, saveSettings, loadPosition, savePosition, type Settings } from "./settings";
 
+import { phrasePacks, linesFor } from "./study";
 import { cast, character, nextOutfit, dailyLook, dailyNames, wardrobeChoice, AUTO_DAILY, AUTO_CYCLE } from "./wardrobe";
 const WEATHER_REFRESH_MS = 5 * 60_000;
 const BUBBLE_MS = 8_000;
@@ -68,12 +69,12 @@ function setScene(next: Partial<Scene>) {
 function say(reason: "auto" | "click" | "idle") {
   if (reason === "idle" && (!bubble.hidden || !panel.hidden)) return;
   if (reason === "idle" && bubblesToday() >= settings.dailyBubbleCap) return;
-  const line = pickLine(reason === "click" ? pack.reactions ?? pack.lines : pack.lines, scene, lastLine);
+  const line = pickLine(reason === "click" ? pack.reactions ?? pack.lines : linesFor(pack, settings.studyLang), scene, lastLine);
   if (!line) return;
   lastLine = line;
   if (reason !== "click") countBubble();
   const rows: [string, string, boolean][] = [
-    ["ja", line.ja, true],
+    ["text", line.text, true],
     ["read", line.read, settings.showReading],
     ["ko", line.ko, settings.showTranslation],
   ];
@@ -294,6 +295,7 @@ function openSettings() {
   ($<HTMLSelectElement>("every")).value = String(settings.bubbleEveryMin);
   ($<HTMLInputElement>("translate")).checked = settings.showTranslation;
   ($<HTMLInputElement>("reading")).checked = settings.showReading;
+  $<HTMLSelectElement>("study").value = settings.studyLang;
   $<HTMLParagraphElement>("city-status").textContent = "";
   const login = $<HTMLInputElement>("login");
   login.disabled = !isTauri;
@@ -311,6 +313,10 @@ function closeSettings() {
 function wireSettings() {
   $("refresh").onclick = () => void refreshWeather();
   person.replaceChildren(...cast.map(p => new Option(p.name, p.id)));
+  $<HTMLSelectElement>("study").replaceChildren(
+    ...phrasePacks.map(p => new Option(`${p.name} 회화 ${p.lines.length}문장`, p.lang)),
+    new Option("캐릭터 대사만", ""),
+  );
   person.onchange = listOutfits;
   clothes.onchange = preview;
   closeUp.onchange = preview;
@@ -347,6 +353,7 @@ function wireSettings() {
       bubbleEveryMin: Number($<HTMLSelectElement>("every").value),
       showTranslation: $<HTMLInputElement>("translate").checked,
       showReading: $<HTMLInputElement>("reading").checked,
+      studyLang: $<HTMLSelectElement>("study").value,
     };
     saveSettings(settings);
     const login = $<HTMLInputElement>("login");

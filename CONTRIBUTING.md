@@ -11,10 +11,20 @@ Follow the [developer setup](README.md#build-locally). Run `npm test`, `npm run 
 Open [Luna’s pack](src/packs/luna.json). Each entry in `lines` has Japanese text, a Hangul reading and a Korean meaning. Conditions are optional.
 
 ```json
-{"when":{"weather":["rain"]},"ja":"雨だね。","read":"아메다네.","ko":"비 오네."}
+{"when":{"weather":["rain"]},"text":"雨だね。","read":"아메다네.","ko":"비 오네."}
 ```
 
 A more specific match takes priority. Optional `reactions` are used on click. For a quick preview, run `npm run dev` and open [a rainy afternoon](http://localhost:1420/?weather=rain&hour=14). Window dragging and quitting require the native app.
+
+## Add phrases
+
+Learning phrases live in `data/phrases/<lang>.tsv`, one per line: situation tags, the phrase, the Korean meaning and an optional reading. Tags are weather (`clear`, `cloudy`, `rain`, `snow`, `hot`) and time (`morning`, `day`, `evening`, `night`), comma separated, or `*` for any time.
+
+```tsv
+rain,night	雨の音を聞きながら寝よう。	빗소리 들으면서 자자.
+```
+
+Run `bun scripts/phrases.ts` to regenerate `src/phrases/<lang>.json`. For Japanese the Hangul reading is generated automatically. Check it, and when it is wrong (kanji with several readings, は read as a particle), add the correct reading as a fourth column. Keep phrases short, natural and useful for beginners. Phrases are CC BY-SA 4.0, so only add text you wrote or may share under that license.
 
 ## Add a character
 

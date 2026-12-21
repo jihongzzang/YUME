@@ -14,8 +14,9 @@ export type SpriteState =
 
 export interface Line {
   when?: { weather?: Weather[]; time?: TimeOfDay[] };
-  ja: string;
-  /** How to read `ja`, written in Hangul for Korean beginners. */
+  /** The phrase in the language being learned. */
+  text: string;
+  /** How to read `text`, written in Hangul for Korean beginners. */
   read: string;
   ko: string;
 }

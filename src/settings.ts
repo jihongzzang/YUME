@@ -13,6 +13,8 @@ export interface Settings {
   /** Hangul pronunciation under the Japanese line. */
   showReading: boolean;
   dailyBubbleCap: number;
+  /** Language pack mixed into the character's lines; "" for the character's lines only. */
+  studyLang: string;
 }
 
 const KEY = "yume.settings.v1";
@@ -30,6 +32,7 @@ export const DEFAULT_SETTINGS: Settings = {
   showTranslation: true,
   showReading: true,
   dailyBubbleCap: 12,
+  studyLang: "ja",
 };
 
 export function loadSettings(): Settings {

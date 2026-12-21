@@ -22,7 +22,7 @@ describe("what Luna looks like", () => {
 describe("what Luna says", () => {
   const lines = pack.lines as Line[];
   test("the most specific line wins: clear morning gets the sunny-morning greeting", () => {
-    expect(pickLine(lines, { weather: "clear", time: "morning", mood: "idle" })?.ja).toBe("おはよう！ はれだよ！");
+    expect(pickLine(lines, { weather: "clear", time: "morning", mood: "idle" })?.text).toBe("おはよう！ はれだよ！");
   });
   test("she does not repeat the same line twice in a row", () => {
     const scene = { weather: "unknown", time: "day", mood: "idle" } as const;
@@ -48,7 +48,7 @@ test("every bundled pack resolves each sprite state to a transparent PNG and rea
   for (const p of cast) {
     expect(character(p.id)).toBe(p);
     expect(p.outfitNames.length).toBe(1 + (p.outfits?.length ?? 0));
-    expect(p.lines.every(line => line.ja && line.read && line.ko)).toBe(true);
+    expect(p.lines.every(line => line.text && line.read && line.ko)).toBe(true);
     for (const set of [p.sprites, ...(p.outfits ?? [])]) {
       expect(Object.keys(set).sort()).toEqual(["default", "happy", "hot", "rain", "sleepy", "snow", "sunny", "talking"]);
       for (const path of Object.values(set)) {

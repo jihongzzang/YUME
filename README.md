@@ -33,7 +33,7 @@ She picks one of eight sprites from the current state. A click makes her happy f
 
 The app checks the weather about every five minutes. When rain or snow starts or stops, a thunderstorm begins, the wind picks up, the temperature drops below zero or jumps by 3 °C, or the chance of rain in the next two hours reaches 60%, she mentions it in a speech bubble. Alerts appear in the app, not in Notification Center.
 
-Each line has Japanese text, a Hangul reading and a Korean meaning. You can hide the reading or the meaning in settings.
+Besides Luna's own lines, a pack of 334 everyday Japanese phrases follows the weather and the time of day: greetings, food, travel, shopping and small encouragements. Each phrase has a Hangul reading and a Korean meaning. You can switch the pack off or hide the reading or the meaning in settings. [Add phrases](CONTRIBUTING.md#add-phrases).
 
 ## Build locally
 

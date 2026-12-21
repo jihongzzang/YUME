@@ -38,6 +38,10 @@ const out = [
   "Rust dependencies for aarch64-apple-darwin, including build dependencies. Crate sources and licenses are linked below.",
   ...crates.map(p => `${p.name} ${p.version} — ${p.license ?? "see license file"} — https://crates.io/crates/${p.name}/${p.version}`),
   ...[...texts].flatMap(([text, owners]) => ["", owners.join(", "), "", text]),
+  "",
+  "kuromoji 0.1.2 and its IPADIC dictionary (used at build time to generate Hangul readings in src/phrases)",
+  "",
+  readFileSync(join(root, "node_modules/kuromoji/NOTICE.md"), "utf8").trim(),
 ];
 writeFileSync(join(root, "docs/THIRD-PARTY.txt"), out.join("\n") + "\n");
 console.log(`${crates.length} crates, ${texts.size} distinct license texts`);
