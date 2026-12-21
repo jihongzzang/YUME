@@ -4,7 +4,7 @@ The MIT license covers YUME source code, documentation text and the project icon
 
 - `public/characters/luna/` contains the Luna sprites. They were produced with OpenAI image generation and edited into transparent PNGs.
 - `src/packs/luna.json` contains Luna's character data and scripted dialogue.
-- `media/luna.png` is assembled from the same sprites.
+- `media/luna.png` and `media/luna-demo.gif` are assembled from the same sprites and dialogue.
 
 To the extent the YUME contributors hold applicable rights, this material is offered under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/legalcode.en). You may share and adapt it for noncommercial purposes with attribution, a link to the license and an indication of changes. For a commercial distribution, replace the pack with your own material or obtain separate permission. No rights in third-party references, trademarks or unrelated artwork are granted. No exclusive ownership of AI outputs is asserted.
 
@@ -12,4 +12,4 @@ Suggested credit: "Luna character pack by YUME contributors, https://github.com/
 
 ## 한국어
 
-코드·문서 본문·프로젝트 아이콘은 MIT입니다. 루나 그림(`public/characters/luna/`, `media/luna.png`)과 대사(`src/packs/luna.json`)는 기여자가 권리를 보유한 범위에서 [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.ko)을 적용합니다. 비영리 공유·수정 시 출처와 라이선스 링크, 수정 여부를 표시하세요. 상업 배포 시에는 자체 캐릭터 팩으로 교체하거나 별도 허락을 받으세요.
+코드·문서 본문·프로젝트 아이콘은 MIT입니다. 루나 그림(`public/characters/luna/`, `media/luna.png`, `media/luna-demo.gif`)과 대사(`src/packs/luna.json`)는 기여자가 권리를 보유한 범위에서 [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.ko)을 적용합니다. 비영리 공유·수정 시 출처와 라이선스 링크, 수정 여부를 표시하세요. 상업 배포 시에는 자체 캐릭터 팩으로 교체하거나 별도 허락을 받으세요.

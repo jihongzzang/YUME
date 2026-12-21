@@ -4,6 +4,8 @@
 
 A small companion that lives at the bottom of your Mac screen. Luna changes with the weather and the time of day, and a click gets you a short Japanese phrase with a Korean pronunciation guide and translation.
 
+<p align="center"><img src="media/luna-demo.gif" width="600" alt="Luna reacting to sunny, rainy, snowy, hot and night weather with a Japanese line, its Hangul reading and Korean meaning"></p>
+
 <p align="center"><img src="media/luna.png" width="720" alt="Luna in five states: waving on a sunny day, holding an umbrella in the rain, wrapped in a scarf in the snow, yawning at night and cheering after a click"></p>
 
 Weather data by [Open-Meteo](https://open-meteo.com/)

@@ -4,6 +4,8 @@
 
 맥 화면 아래쪽에 사는 작은 캐릭터예요. 루나는 날씨와 시간에 따라 모습이 바뀌고, 클릭하면 짧은 일본어 대사를 한글 발음, 뜻과 함께 보여줍니다.
 
+<p align="center"><img src="media/luna-demo.gif" width="600" alt="맑음, 비, 눈, 더위, 밤에 따라 바뀌는 루나와 일본어 대사, 한글 발음, 한국어 뜻"></p>
+
 <p align="center"><img src="media/luna.png" width="720" alt="맑은 날 손 흔드는 루나, 비 오는 날 우산 쓴 루나, 눈 오는 날 목도리 두른 루나, 밤에 하품하는 루나, 클릭에 기뻐하는 루나"></p>
 
 날씨 제공 [Open-Meteo](https://open-meteo.com/)
