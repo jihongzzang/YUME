@@ -76,6 +76,9 @@
   },
   {
    "when": {
+    "weather": [
+     "snow"
+    ],
     "time": [
      "morning"
     ]
@@ -396,6 +399,10 @@
   },
   {
    "when": {
+    "weather": [
+     "clear",
+     "cloudy"
+    ],
     "time": [
      "day"
     ]
@@ -907,6 +914,10 @@
    "when": {
     "weather": [
      "clear"
+    ],
+    "time": [
+     "morning",
+     "day"
     ]
    },
    "text": "いい天気だね！",
@@ -1029,6 +1040,10 @@
    "when": {
     "weather": [
      "clear"
+    ],
+    "time": [
+     "morning",
+     "day"
     ]
    },
    "text": "晴れると気分がいいね。",
@@ -1039,6 +1054,11 @@
    "when": {
     "weather": [
      "clear"
+    ],
+    "time": [
+     "morning",
+     "day",
+     "evening"
     ]
    },
    "text": "窓を開けようか。",
@@ -1162,6 +1182,10 @@
    "when": {
     "weather": [
      "cloudy"
+    ],
+    "time": [
+     "morning",
+     "day"
     ]
    },
    "text": "傘を持っていったほうがいいかも。",
@@ -1188,9 +1212,9 @@
      "cloudy"
     ]
    },
-   "text": "ちょっと肌寒いね。",
-   "read": "춋토 하다자무이네.",
-   "ko": "조금 쌀쌀하네."
+   "text": "雲が多いね。",
+   "read": "쿠모가 오-이네.",
+   "ko": "구름이 많네."
   },
   {
    "when": {
@@ -1210,6 +1234,10 @@
    "when": {
     "weather": [
      "cloudy"
+    ],
+    "time": [
+     "morning",
+     "day"
     ]
    },
    "text": "今日は家でのんびりしよう。",
@@ -1253,6 +1281,10 @@
    "when": {
     "weather": [
      "cloudy"
+    ],
+    "time": [
+     "morning",
+     "day"
     ]
    },
    "text": "洗濯物、大丈夫かな。",
@@ -1291,9 +1323,9 @@
      "evening"
     ]
    },
-   "text": "夕焼けが見えないね。",
-   "read": "유-야케가 미에나이네.",
-   "ko": "노을이 안 보이네."
+   "text": "今日は夕焼けが見えなかったね。",
+   "read": "쿄-와 유-야케가 미에나캇타네.",
+   "ko": "오늘은 노을이 안 보였네."
   },
   {
    "when": {
@@ -1309,6 +1341,11 @@
    "when": {
     "weather": [
      "rain"
+    ],
+    "time": [
+     "morning",
+     "day",
+     "evening"
     ]
    },
    "text": "傘を忘れないでね。",
@@ -1339,6 +1376,10 @@
    "when": {
     "weather": [
      "rain"
+    ],
+    "time": [
+     "morning",
+     "day"
     ]
    },
    "text": "今日は家にいよう。",
@@ -1369,6 +1410,11 @@
    "when": {
     "weather": [
      "rain"
+    ],
+    "time": [
+     "morning",
+     "day",
+     "evening"
     ]
    },
    "text": "洗濯物を取り込んで！",
@@ -1379,6 +1425,10 @@
    "when": {
     "weather": [
      "rain"
+    ],
+    "time": [
+     "morning",
+     "day"
     ]
    },
    "text": "雨の日はカフェに行きたいな。",
@@ -1389,6 +1439,10 @@
    "when": {
     "weather": [
      "rain"
+    ],
+    "time": [
+     "morning",
+     "day"
     ]
    },
    "text": "レインコートを着ていこう。",
@@ -1411,9 +1465,9 @@
      "rain"
     ]
    },
-   "text": "すごい雨だね。",
-   "read": "스고이아메다네.",
-   "ko": "비가 엄청 오네."
+   "text": "雨、いつまで続くかな。",
+   "read": "아메, 이츠마데 츠즈쿠카나.",
+   "ko": "비가 언제까지 올까?"
   },
   {
    "when": {
@@ -1421,14 +1475,19 @@
      "rain"
     ]
    },
-   "text": "小雨だから大丈夫かな。",
-   "read": "코사메다카라 다이조-부카나.",
-   "ko": "가랑비니까 괜찮으려나."
+   "text": "傘がないと濡れちゃうよ。",
+   "read": "카사가 나이토 누레차우요.",
+   "ko": "우산 없으면 젖어."
   },
   {
    "when": {
     "weather": [
      "rain"
+    ],
+    "time": [
+     "morning",
+     "day",
+     "evening"
     ]
    },
    "text": "雨宿りしよう。",
@@ -1449,6 +1508,11 @@
    "when": {
     "weather": [
      "rain"
+    ],
+    "time": [
+     "morning",
+     "day",
+     "evening"
     ]
    },
    "text": "雨の日は道が混むね。",
@@ -1461,9 +1525,9 @@
      "rain"
     ]
    },
-   "text": "梅雨みたいだね。",
-   "read": "츠유미타이다네.",
-   "ko": "장마 같네."
+   "text": "雨の日は少し眠くなるね。",
+   "read": "아메노 히와 스코시네무쿠나루네.",
+   "ko": "비 오는 날은 조금 졸리네."
   },
   {
    "when": {
@@ -1574,6 +1638,10 @@
    "when": {
     "weather": [
      "snow"
+    ],
+    "time": [
+     "morning",
+     "day"
     ]
    },
    "text": "雪だるまを作ろう！",
@@ -1594,6 +1662,11 @@
    "when": {
     "weather": [
      "snow"
+    ],
+    "time": [
+     "morning",
+     "day",
+     "evening"
     ]
    },
    "text": "手袋をしてね。",
@@ -1604,6 +1677,11 @@
    "when": {
     "weather": [
      "snow"
+    ],
+    "time": [
+     "morning",
+     "day",
+     "evening"
     ]
    },
    "text": "マフラーを巻いていこう。",
@@ -1614,6 +1692,10 @@
    "when": {
     "weather": [
      "snow"
+    ],
+    "time": [
+     "morning",
+     "day"
     ]
    },
    "text": "雪合戦しようよ。",
@@ -1881,6 +1963,10 @@
    "when": {
     "weather": [
      "hot"
+    ],
+    "time": [
+     "morning",
+     "day"
     ]
    },
    "text": "外に出たくないね。",
@@ -2497,6 +2583,12 @@
    "ko": "이건 일본어로 뭐라고 해요?"
   },
   {
+   "when": {
+    "time": [
+     "morning",
+     "day"
+    ]
+   },
    "text": "今日は何をしようか。",
    "read": "쿄-와 나니오 시요-카.",
    "ko": "오늘은 뭐 할까?"
@@ -2542,6 +2634,12 @@
    "ko": "같이 힘내자."
   },
   {
+   "when": {
+    "time": [
+     "morning",
+     "day"
+    ]
+   },
    "text": "今日の目標は何？",
    "read": "쿄-노 모쿠효-와 나니?",
    "ko": "오늘 목표는 뭐야?"
@@ -2594,14 +2692,24 @@
   {
    "text": "好きな季節は何？",
    "read": "스키나키세츠와 나니?",
-   "ko": "좋아하는 계절은 언제야?"
+   "ko": "좋아하는 계절이 뭐야?"
   },
   {
+   "when": {
+    "weather": [
+     "snow"
+    ]
+   },
    "text": "春が待ち遠しいね。",
    "read": "하루가 마치도-시이네.",
    "ko": "봄이 기다려진다."
   },
   {
+   "when": {
+    "weather": [
+     "hot"
+    ]
+   },
    "text": "夏休みが楽しみ。",
    "read": "나츠야스미가 타노시미.",
    "ko": "여름방학이 기대돼."
@@ -2713,6 +2821,11 @@
   },
   {
    "when": {
+    "time": [
+     "morning",
+     "day",
+     "evening"
+    ],
     "notice": [
      "air-bad"
     ]
@@ -2743,6 +2856,10 @@
   },
   {
    "when": {
+    "time": [
+     "morning",
+     "day"
+    ],
     "notice": [
      "air-bad"
     ]
@@ -2774,6 +2891,10 @@
   },
   {
    "when": {
+    "time": [
+     "morning",
+     "day"
+    ],
     "notice": [
      "air-very-bad"
     ]
@@ -2874,6 +2995,10 @@
   },
   {
    "when": {
+    "time": [
+     "morning",
+     "day"
+    ],
     "notice": [
      "holiday"
     ]
