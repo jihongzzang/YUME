@@ -154,3 +154,13 @@ test("phrases not seen yet come before ones already shown", () => {
   const a: Line = { text: "a", read: "a", ko: "a" }, b: Line = { text: "b", read: "b", ko: "b" };
   for (let i = 0; i < 20; i++) expect(pickLine([a, b], scenes[0], l => (l === a ? 1 : 0))).toBe(b);
 });
+
+test("a handful of weather lines does not dominate a clear evening", () => {
+  const all = linesFor(cast[0], "ja");
+  const shown = new Map<Line, number>();
+  for (let i = 0; i < 4000; i++) {
+    const line = pickLine(all, { weather: "clear", time: "evening", mood: "idle" })!;
+    shown.set(line, (shown.get(line) ?? 0) + 1);
+  }
+  expect(Math.max(...shown.values()) / 4000).toBeLessThan(0.12);
+});

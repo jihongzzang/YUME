@@ -100,7 +100,11 @@ function fits({ when }: Line, scene: Scene): boolean {
 export function pickLine(lines: Line[], scene: Scene, seen: (line: Line) => number = () => 0, last?: Line, random = Math.random): Line | undefined {
   const fitting = lines.filter(l => fits(l, scene));
   const pool = fitting.length > 1 ? fitting.filter(l => l !== last) : fitting;
-  const tiers = TIERS.map((share, i) => ({ share, lines: pool.filter(l => tier(l) === i) })).filter(t => t.lines.length);
+  const tiers = TIERS.map((share, i) => {
+    const lines = pool.filter(l => tier(l) === i);
+    // A tier with only a few lines gets a smaller share, or she would repeat them all evening.
+    return { lines, share: Math.min(share, lines.length * 0.05) };
+  }).filter(t => t.lines.length);
   let draw = random() * tiers.reduce((sum, t) => sum + t.share, 0);
   const chosen = tiers.find(t => (draw -= t.share) < 0)?.lines ?? [];
   const fewest = Math.min(...chosen.map(seen));
