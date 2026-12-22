@@ -1,6 +1,6 @@
 # YUME
 
-[한국어](README.ko.md) · [Download for Apple Silicon](https://github.com/jihongzzang/YUME/releases/download/v0.9.2/YUME-0.9.2-macOS-arm64.zip) · [Release notes](https://github.com/jihongzzang/YUME/releases/tag/v0.9.2)
+[한국어](README.ko.md) · [Download for Apple Silicon](https://github.com/jihongzzang/YUME/releases/download/v0.9.3/YUME-0.9.3-macOS-arm64.zip) · [Release notes](https://github.com/jihongzzang/YUME/releases/tag/v0.9.3)
 
 A small companion that lives at the bottom of your Mac screen. Luna changes with the weather and the time of day, and a click gets you a short Japanese phrase with a Korean pronunciation guide and translation.
 
@@ -10,7 +10,7 @@ A small companion that lives at the bottom of your Mac screen. Luna changes with
 
 Weather data by [Open-Meteo](https://open-meteo.com/)
 
-**Public alpha · v0.9.2.** The interface is in Korean. It needs no account, API key or AI model, and the dialogue is scripted. It has been tested on Apple Silicon Macs only. Windows, Linux and Intel Macs are untested.
+**Public alpha · v0.9.3.** The interface is in Korean. It needs no account, API key or AI model, and the dialogue is scripted. It has been tested on Apple Silicon Macs only. Windows, Linux and Intel Macs are untested.
 
 ## Try it
 
@@ -33,7 +33,7 @@ She picks one of eight sprites from the current state. A click makes her happy f
 
 The app checks the weather and air quality about every five minutes. When rain or snow starts or stops, a thunderstorm begins, the wind picks up, the temperature drops below zero or jumps by 3 °C, or the chance of rain in the next two hours reaches 60%, she mentions it in a speech bubble. Once a day she also warns about bad air (Korean fine-dust bands), strong midday sun (UV index 6+) and greets you on public holidays, with a Japanese line and the numbers behind it. Alerts appear in the app, not in Notification Center.
 
-Besides Luna's own lines, a pack of 354 everyday Japanese phrases follows the weather and the time of day: greetings, food, travel, shopping and small encouragements. Each phrase has a Hangul reading and a Korean meaning. You can switch the pack off or hide the reading or the meaning in settings. [Add phrases](CONTRIBUTING.md#add-phrases).
+Besides Luna's own lines, a pack of 354 everyday Japanese phrases follows the weather and the time of day: greetings, food, travel, shopping and small encouragements. Each phrase has a Hangul reading and a Korean meaning. The pack has not been checked by a native speaker; corrections are welcome in [Issues](https://github.com/jihongzzang/YUME/issues). You can switch the pack off or hide the reading or the meaning in settings. [Add phrases](CONTRIBUTING.md#add-phrases).
 
 ## Build locally
 

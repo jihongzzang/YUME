@@ -6,6 +6,8 @@ export interface PhrasePack {
   name: string;
   license: string;
   attribution: string;
+  /** Who has checked the phrases, shown in settings. */
+  review: string;
   lines: Line[];
 }
 

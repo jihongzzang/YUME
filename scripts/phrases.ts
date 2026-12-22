@@ -78,7 +78,7 @@ export async function build(lang: string): Promise<PhrasePack> {
     const when = parseWhen(tags);
     return { ...(when && { when }), text, read: read || (t ? readJapanese(t, text) : ""), ko };
   });
-  return { lang, name: meta.name, license: meta.license, attribution: meta.attribution, lines };
+  return { lang, name: meta.name, license: meta.license, review: meta.review, attribution: meta.attribution, lines };
 }
 
 const output = (lang: string) => join(root, "src/phrases", `${lang}.json`);

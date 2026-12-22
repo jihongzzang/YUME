@@ -1,6 +1,6 @@
 # YUME 유메
 
-[English](README.md) · [Apple Silicon Mac용 다운로드](https://github.com/jihongzzang/YUME/releases/download/v0.9.2/YUME-0.9.2-macOS-arm64.zip) · [설치 안내](docs/INSTALL.md)
+[English](README.md) · [Apple Silicon Mac용 다운로드](https://github.com/jihongzzang/YUME/releases/download/v0.9.3/YUME-0.9.3-macOS-arm64.zip) · [설치 안내](docs/INSTALL.md)
 
 맥 화면 아래쪽에 사는 작은 캐릭터예요. 루나는 날씨와 시간에 따라 모습이 바뀌고, 클릭하면 짧은 일본어 대사를 한글 발음, 뜻과 함께 보여줍니다.
 
@@ -10,7 +10,7 @@
 
 날씨 제공 [Open-Meteo](https://open-meteo.com/)
 
-**v0.9.2 공개 알파** · 한국어 화면 · Apple Silicon Mac에서 확인했습니다. Intel Mac과 Windows, Linux는 검증하지 않았습니다. 계정이나 AI 키 없이, 미리 작성한 대사로 작동합니다.
+**v0.9.3 공개 알파** · 한국어 화면 · Apple Silicon Mac에서 확인했습니다. Intel Mac과 Windows, Linux는 검증하지 않았습니다. 계정이나 AI 키 없이, 미리 작성한 대사로 작동합니다.
 
 ## 처음 실행하면
 
@@ -29,7 +29,7 @@ Dock에는 아이콘이 없습니다. 메뉴 막대 아이콘으로 화면 공�
 
 루나는 상황에 따라 그림 8장 중 하나로 바뀝니다. 클릭 직후에는 기뻐하고, 밤 11시부터 새벽 5시까지는 졸려 합니다. 그 밖의 시간에는 날씨를 따릅니다. 맑음, 비, 눈, 더위(28°C 이상), 기본 모습이 있습니다.
 
-루나 대사 외에도 날씨와 시간대에 맞는 일상 일본어 회화 354문장(인사, 음식, 여행, 쇼핑, 응원)이 들어 있습니다. 모든 문장에 한글 발음과 뜻이 붙어 있고, 설정의 "배울 문장"에서 끌 수 있습니다. [문장 추가 방법](CONTRIBUTING.md#add-phrases)
+루나 대사 외에도 날씨와 시간대에 맞는 일상 일본어 회화 354문장(인사, 음식, 여행, 쇼핑, 응원)이 들어 있습니다. 아직 원어민 검수를 받지 않았으니 틀린 곳은 [Issues](https://github.com/jihongzzang/YUME/issues)로 알려 주세요. 모든 문장에 한글 발음과 뜻이 붙어 있고, 설정의 "배울 문장"에서 끌 수 있습니다. [문장 추가 방법](CONTRIBUTING.md#add-phrases)
 
 날씨와 대기질은 약 5분마다 확인합니다. 비나 눈이 오기 시작하거나 그칠 때, 천둥·번개, 강풍, 영하 진입, 3°C 이상의 급격한 기온 변화, 두 시간 내 강수 확률 60% 이상일 때 말풍선으로 알려줍니다. 미세먼지가 나쁨 이상일 때, 한낮 자외선 지수가 6 이상일 때, 공휴일에는 하루 한 번 일본어 한마디와 수치를 함께 보여 줍니다.
 

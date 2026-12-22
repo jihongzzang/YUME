@@ -79,6 +79,10 @@ async function showConditions() {
   $("conditions").textContent = details(settings.place, report ?? undefined, !report, air);
 }
 
+function showReview() {
+  $("study-review").textContent = phrasePacks.find(p => p.lang === $<HTMLSelectElement>("study").value)?.review ?? "";
+}
+
 function fill() {
   person.replaceChildren(...cast.map(p => new Option(p.name, p.id)));
   person.value = settings.characterId;
@@ -89,6 +93,7 @@ function fill() {
     new Option("캐릭터 대사만", ""),
   );
   $<HTMLSelectElement>("study").value = settings.studyLang;
+  showReview();
   $<HTMLInputElement>("alerts").checked = settings.weatherAlerts;
   $<HTMLInputElement>("effects").checked = settings.effects;
   city.value = settings.place.name;
@@ -134,6 +139,7 @@ form.addEventListener("submit", async (e) => {
   await close();
 });
 
+$("study").onchange = showReview;
 person.onchange = listOutfits;
 clothes.onchange = preview;
 closeUp.onchange = preview;

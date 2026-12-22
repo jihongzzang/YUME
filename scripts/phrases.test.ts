@@ -33,6 +33,7 @@ describe("language packs", () => {
   test.each(LANGS)("every %s phrase has text, a reading and a meaning", async lang => {
     const pack = await build(lang);
     expect(pack.license).toBeTruthy();
+    expect(pack.review).toBeTruthy();
     expect(pack.lines.filter(l => !l.text || !l.read || !l.ko || /[ぁ-ゖァ-ヺ一-龯]/.test(l.read))).toEqual([]);
   });
 });
