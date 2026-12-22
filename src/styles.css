@@ -157,13 +157,12 @@ body:has(.stage.close-up) .bubble { margin-bottom: -64px; }
 body.settings-window {
   display: block;
   height: 100%;
-  overflow-y: auto;
 }
 .settings {
   box-sizing: border-box;
-  min-height: 100%;
+  height: 100vh;
   display: grid;
-  align-content: start;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   gap: 12px;
   padding: 0 16px;
   color: var(--ink);
@@ -178,7 +177,10 @@ body.settings-window {
   cursor: default;
 }
 .settings[hidden] { display: none; }
+/* The form scrolls between a fixed title and fixed buttons, so 저장 stays in reach. */
+.settings .scroll { display: grid; align-content: start; gap: 12px; margin: 0 -16px; padding: 0 16px; overflow-y: auto; }
 .settings section { display: grid; gap: 7px; }
+.settings [hidden] { display: none; }
 .settings h2 {
   margin: 0;
   font-size: 11px;
@@ -238,7 +240,7 @@ body.settings-window {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 0 16px;
+  padding: 0 0 14px;
 }
 .settings .actions span { flex: 1; }
 

@@ -1,3 +1,4 @@
+import { koreanCities, type Candidate } from "./cities";
 import { classifyWeather, type Notice, type Weather } from "./domain";
 
 export interface Place {
@@ -8,16 +9,22 @@ export interface Place {
   country?: string;
 }
 
-/** City search sends the query. Forecasts use city coordinates, never device GPS. */
-export async function geocode(city: string): Promise<Place | null> {
-  const url = `https://geocoding-api.open-meteo.com/v1/search?count=1&language=ko&name=${encodeURIComponent(city)}`;
-  const res = await fetch(url);
-  if (!res.ok) return null;
-  const body: unknown = await res.json();
-  const hit = (body as { results?: unknown[] }).results?.[0] as (Partial<Place> & { country_code?: unknown }) | undefined;
-  if (!hit || typeof hit.latitude !== "number" || typeof hit.longitude !== "number") return null;
-  const country = typeof hit.country_code === "string" ? hit.country_code.toUpperCase() : undefined;
-  return { name: String(hit.name ?? city), latitude: hit.latitude, longitude: hit.longitude, ...(country && { country }) };
+/** Places matching a name, largest first. Korean cities come from the bundled table; the rest are searched online. */
+export async function findPlaces(query: string): Promise<Candidate[]> {
+  const korean = koreanCities(query);
+  if (korean.length) return korean;
+  const url = `https://geocoding-api.open-meteo.com/v1/search?count=10&language=ko&name=${encodeURIComponent(query)}`;
+  const res = await fetch(url, { signal: AbortSignal.timeout(12000) });
+  if (!res.ok) throw new Error(`City search failed: ${res.status}`);
+  const { results = [] } = await res.json() as { results?: Record<string, unknown>[] };
+  const found = new Map<string, Candidate>();
+  for (const r of results.sort((a, b) => (Number(b.population) || 0) - (Number(a.population) || 0))) {
+    const { name, admin1, country, country_code: code, latitude, longitude } = r;
+    if (typeof name !== "string" || typeof latitude !== "number" || typeof longitude !== "number") continue;
+    const label = [name, admin1, country].filter((v, i, all) => typeof v === "string" && all.indexOf(v) === i).join(" · ");
+    if (!found.has(label)) found.set(label, { label, place: { name, latitude, longitude, ...(typeof code === "string" && { country: code.toUpperCase() }) } });
+  }
+  return [...found.values()];
 }
 
 export interface Report {
@@ -122,13 +129,14 @@ export async function currentAir(place: Place): Promise<Air | null> {
   } catch { return null; }
 }
 
-/** The air or sun notice worth announcing now, with the numbers behind it. */
-export function airNotice(air: Air, hour: number): { notice: Notice; detail: string } | null {
+/** The air and sun notices worth announcing now, with the numbers behind them. */
+export function airNotices(air: Air, hour: number): { notice: Notice; detail: string }[] {
+  const notices: { notice: Notice; detail: string }[] = [];
   if (air.level === "매우 나쁨" || air.level === "나쁨") {
-    return { notice: air.level === "나쁨" ? "air-bad" : "air-very-bad", detail: `미세먼지 ${air.level} · 초미세 ${air.pm25} · 미세 ${air.pm10}㎍/㎥` };
+    notices.push({ notice: air.level === "나쁨" ? "air-bad" : "air-very-bad", detail: `미세먼지 ${air.level} · 초미세 ${air.pm25} · 미세 ${air.pm10}㎍/㎥` });
   }
-  if (air.uv >= 6 && hour >= 10 && hour < 16) return { notice: "uv-high", detail: `자외선 지수 ${air.uv} · ${air.uv >= 8 ? "매우 높음" : "높음"}` };
-  return null;
+  if (air.uv >= 6 && hour >= 10 && hour < 16) notices.push({ notice: "uv-high", detail: `자외선 지수 ${air.uv} · ${air.uv >= 8 ? "매우 높음" : "높음"}` });
+  return notices;
 }
 
 const holidayCache = new Map<string, Promise<{ date: string; localName: string }[]>>();
@@ -138,7 +146,11 @@ export async function holidayToday(country: string | undefined, today: string): 
   const key = `${today.slice(0, 4)}/${country}`;
   if (!holidayCache.has(key)) {
     holidayCache.set(key, fetch(`https://date.nager.at/api/v3/PublicHolidays/${key}`, { signal: AbortSignal.timeout(12000) })
-      .then(r => (r.ok ? r.json() : []))
+      .then(r => {
+        if (r.status === 204 || r.status === 404) return []; // Country not covered.
+        if (!r.ok) throw new Error(`Holiday lookup failed: ${r.status}`);
+        return r.json();
+      })
       .catch(() => { holidayCache.delete(key); return []; }));
   }
   const days = await holidayCache.get(key)!;

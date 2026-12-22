@@ -21,13 +21,18 @@ describe("what Luna looks like", () => {
 
 describe("what Luna says", () => {
   const lines = pack.lines as Line[];
-  test("the most specific line wins: clear morning gets the sunny-morning greeting", () => {
-    expect(pickLine(lines, { weather: "clear", time: "morning", mood: "idle" })?.text).toBe("おはよう！ はれだよ！");
+  test("a line for other weather or another time never shows", () => {
+    const scene = { weather: "rain", time: "evening", mood: "idle" } as const;
+    for (let i = 0; i < 300; i++) {
+      const when = pickLine(lines, scene)!.when;
+      expect(when?.weather ?? ["rain"]).toContain("rain");
+      expect(when?.time ?? ["evening"]).toContain("evening");
+    }
   });
   test("she does not repeat the same line twice in a row", () => {
     const scene = { weather: "unknown", time: "day", mood: "idle" } as const;
-    const first = pickLine(lines, scene, undefined, () => 0)!;
-    const second = pickLine(lines, scene, first, () => 0)!;
+    const first = pickLine(lines, scene, () => 0, undefined, () => 0)!;
+    const second = pickLine(lines, scene, () => 0, first, () => 0)!;
     expect(second).not.toBe(first);
   });
   test("every line tells a beginner how to read it", () => {
@@ -111,4 +116,41 @@ test("notice lines appear only for their notice, and a notice uses only notice l
   expect(pickLine([mask, hello], scene)).toBe(hello);
   expect(pickLine([mask, hello], { ...scene, notice: "air-bad" })).toBe(mask);
   expect(pickLine([mask, hello], { ...scene, notice: "holiday" })).toBeUndefined();
+});
+
+import { linesFor } from "./study";
+import type { Scene } from "./domain";
+
+const WEATHERS = ["clear", "cloudy", "rain", "snow", "hot", "unknown"] as const;
+const TIMES = ["morning", "day", "evening", "night"] as const;
+const scenes: Scene[] = WEATHERS.flatMap(weather => TIMES.map(time => ({ weather, time, mood: "idle" as const })));
+
+test("every bundled phrase can be reached, and no scene is stuck on a few lines", () => {
+  const all = linesFor(cast[0], "ja");
+  const reached = new Set<Line>();
+  const drain = (scene: Scene) => {
+    const seen = new Map<Line, number>();
+    for (let i = 0; i < 1500; i++) {
+      const line = pickLine(all, scene, l => seen.get(l) ?? 0);
+      if (!line) break;
+      seen.set(line, (seen.get(line) ?? 0) + 1);
+      reached.add(line);
+    }
+    return seen.size;
+  };
+  for (const scene of scenes) expect(drain(scene)).toBeGreaterThan(100);
+  for (const notice of ["air-bad", "air-very-bad", "uv-high", "holiday"] as const) drain({ ...scenes[0], notice });
+  expect(all.filter(l => !reached.has(l)).map(l => l.text)).toEqual([]);
+});
+
+test("in the rain, about half of what she says is about the rain", () => {
+  const all = linesFor(cast[0], "ja");
+  let rainy = 0;
+  for (let i = 0; i < 4000; i++) if (pickLine(all, { weather: "rain", time: "evening", mood: "idle" })!.when?.weather) rainy++;
+  expect(rainy / 4000).toBeCloseTo(0.5, 1);
+});
+
+test("phrases not seen yet come before ones already shown", () => {
+  const a: Line = { text: "a", read: "a", ko: "a" }, b: Line = { text: "b", read: "b", ko: "b" };
+  for (let i = 0; i < 20; i++) expect(pickLine([a, b], scenes[0], l => (l === a ? 1 : 0))).toBe(b);
 });

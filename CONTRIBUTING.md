@@ -14,7 +14,7 @@ Open [Luna’s pack](src/packs/luna.json). Each entry in `lines` has Japanese te
 {"when":{"weather":["rain"]},"text":"雨だね。","read":"아메다네.","ko":"비 오네."}
 ```
 
-A more specific match takes priority. Optional `reactions` are used on click. For a quick preview, run `npm run dev` and open [a rainy afternoon](http://localhost:1420/?weather=rain&hour=14). Window dragging and quitting require the native app.
+A line shows only when its tags fit. About half of the bubbles are weather lines, a quarter time-of-day lines and a quarter untagged ones, and lines not seen yet come first. Optional `reactions` replace the usual lines on click. For a quick preview, run `npm run dev` and open [a rainy afternoon](http://localhost:1420/?weather=rain&hour=14). Window dragging and quitting require the native app.
 
 ## Add phrases
 

@@ -3,8 +3,8 @@ import { getCurrentWindow, currentMonitor, availableMonitors, PhysicalPosition }
 import { listen } from "@tauri-apps/api/event";
 import { invoke } from "@tauri-apps/api/core";
 import { pickLine, spriteFor, timeOfDay, type CharacterPack, type Line, type Notice, type Scene, type Weather, type TimeOfDay } from "./domain";
-import { airNotice, currentAir, currentWeather, change, headline, holidayToday, type Air, type Report } from "./weather";
-import { bubblesToday, countBubble, loadSettings, loadPosition, markNotice, noticeShown, savePosition, type Settings } from "./settings";
+import { airNotices, currentAir, currentWeather, change, headline, holidayToday, type Air, type Report } from "./weather";
+import { bubblesToday, countBubble, loadSettings, loadPosition, markNotice, markSeen, noticeShown, savePosition, seenCounts, type Settings } from "./settings";
 
 import { linesFor } from "./study";
 import { character, nextOutfit, spritePath, wardrobeChoice, AUTO_CYCLE } from "./wardrobe";
@@ -46,7 +46,9 @@ function rotateOutfit() {
 
 function render() {
   stage.classList.toggle("close-up", settings.closeUp);
-  const state = scene.mood === "idle" && !bubble.hidden && !bubble.dataset.weather ? "talking" : spriteFor(scene);
+  // She keeps her umbrella or pillow while she speaks.
+  const pose = spriteFor(scene);
+  const state = pose === "default" && !bubble.hidden && !bubble.dataset.weather ? "talking" : pose;
   const sprites = pack.outfits?.[outfit - 1] ?? pack.sprites;
   const path = spritePath(pack.id, choice(), sprites[state], forcedHour ?? new Date().getHours(), scene.weather, report?.temp);
   if (sprite.getAttribute("src") !== path) sprite.src = path;
@@ -60,17 +62,24 @@ function setScene(next: Partial<Scene>) {
   render();
   if (before.time !== scene.time) ambience();
   if (before.time !== scene.time && bubble.hidden) say("auto");
-  if (before.time !== scene.time && scene.time === "morning") void checkHoliday();
 }
 
 function say(reason: "auto" | "click" | "idle") {
+  if (reason !== "click" && settings.bubbleEveryMin === 0) return;
   if (reason === "idle" && !bubble.hidden) return;
   if (reason === "idle" && bubblesToday() >= settings.dailyBubbleCap) return;
-  const line = pickLine(reason === "click" ? pack.reactions ?? pack.lines : linesFor(pack, settings.studyLang), scene, lastLine);
+  const line = choose(reason === "click" && pack.reactions || linesFor(pack, settings.studyLang), scene);
   if (!line) return;
-  lastLine = line;
   if (reason !== "click") countBubble();
   showLine(line);
+}
+
+function choose(lines: Line[], where: Scene) {
+  const counts = seenCounts();
+  const line = pickLine(lines, where, l => counts[l.text] ?? 0, lastLine);
+  if (line) markSeen(line.text);
+  lastLine = line ?? lastLine;
+  return line;
 }
 
 /** A phrase with its reading and meaning, plus an optional line of facts below. */
@@ -97,20 +106,22 @@ function showLine(line: Line | undefined, detail = "") {
 }
 
 /** Bad air, strong sun or a holiday: announced once a day, after any bubble on screen. */
-function announce(notice: Notice, detail: string, retries = 3) {
+async function announce(notice: Notice, detail: string, retries = 3) {
   if (!settings.weatherAlerts || noticeShown(notice)) return;
+  // While Luna is hidden the notice stays unspent; the next refresh tries again.
+  if (isTauri && !(await getCurrentWindow().isVisible())) return;
   if (!bubble.hidden) {
-    if (retries > 0) window.setTimeout(() => announce(notice, detail, retries - 1), 12_000);
+    if (retries > 0) window.setTimeout(() => void announce(notice, detail, retries - 1), 12_000);
     return;
   }
   markNotice(notice);
-  showLine(pickLine(linesFor(pack, settings.studyLang), { ...scene, notice }), detail);
+  showLine(choose(linesFor(pack, settings.studyLang), { ...scene, notice }), detail);
 }
 
 async function checkHoliday() {
   const today = new Date().toLocaleDateString("sv-SE");
   const name = await holidayToday(settings.place.country, today).catch(() => null);
-  if (name) announce("holiday", `오늘은 ${name} · 공휴일`);
+  if (name) void announce("holiday", `오늘은 ${name} · 공휴일`);
 }
 
 let report: Report | undefined;
@@ -154,6 +165,7 @@ async function refreshWeather(manual = false) {
   if (forcedWeather) return;
   const id = ++requestId;
   lastCheck = Date.now();
+  void checkHoliday();
   const [result, nextAir] = await Promise.all([currentWeather(settings.place), currentAir(settings.place)]);
   if (id !== requestId) return;
   air = nextAir ?? air;
@@ -165,8 +177,7 @@ async function refreshWeather(manual = false) {
     ambience();
   }
   if ((manual && bubble.dataset.weather && !bubble.hidden) || (message && settings.weatherAlerts)) showWeather(message);
-  const sky = air && airNotice(air, forcedHour ?? new Date().getHours());
-  if (sky) announce(sky.notice, sky.detail);
+  if (air) for (const { notice, detail } of airNotices(air, forcedHour ?? new Date().getHours())) void announce(notice, detail);
 }
 
 
@@ -286,7 +297,6 @@ function applySettings(next: Settings) {
   render();
   scheduleIdle();
   void refreshWeather();
-  void checkHoliday();
 }
 
 let idleTimer: number | undefined;
@@ -309,7 +319,6 @@ async function main() {
   }
   say("auto");
   void refreshWeather();
-  void checkHoliday();
   const resume = () => {
     if (Date.now() - lastCheck >= WEATHER_REFRESH_MS) void refreshWeather();
   };

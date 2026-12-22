@@ -83,30 +83,27 @@ export function spriteFor(scene: Scene): SpriteState {
   return WEATHER_SPRITE[scene.weather];
 }
 
-function specificity(line: Line, scene: Scene): number {
-  const w = line.when?.weather;
-  const t = line.when?.time;
-  const n = line.when?.notice;
-  if (w && !w.includes(scene.weather)) return -1;
-  if (t && !t.includes(scene.time)) return -1;
-  if (n ? !scene.notice || !n.includes(scene.notice) : scene.notice) return -1;
-  return (w ? 1 : 0) + (t ? 1 : 0) + (n ? 1 : 0);
+/** Share of ordinary bubbles about the weather, the time of day, and neither. */
+const TIERS = [0.5, 0.25, 0.25];
+const tier = (line: Line) => (line.when?.weather ? 0 : line.when?.time ? 1 : 2);
+
+function fits({ when }: Line, scene: Scene): boolean {
+  if (when?.weather && !when.weather.includes(scene.weather)) return false;
+  if (when?.time && !when.time.includes(scene.time)) return false;
+  return scene.notice ? !!when?.notice?.includes(scene.notice) : !when?.notice;
 }
 
-/** Most specific matching lines win; random among them, avoiding an immediate repeat. */
-export function pickLine(lines: Line[], scene: Scene, last?: Line, random = Math.random): Line | undefined {
-  let best = -1;
-  let pool: Line[] = [];
-  for (const line of lines) {
-    const s = specificity(line, scene);
-    if (s > best) {
-      best = s;
-      pool = [line];
-    } else if (s === best && s >= 0) {
-      pool.push(line);
-    }
-  }
-  if (best < 0) return undefined;
-  const fresh = pool.length > 1 ? pool.filter((l) => l !== last) : pool;
+/**
+ * A line that fits the scene. The tier is drawn first, so the few weather lines are not
+ * drowned out by the many general ones; within it, the least-seen lines go first.
+ */
+export function pickLine(lines: Line[], scene: Scene, seen: (line: Line) => number = () => 0, last?: Line, random = Math.random): Line | undefined {
+  const fitting = lines.filter(l => fits(l, scene));
+  const pool = fitting.length > 1 ? fitting.filter(l => l !== last) : fitting;
+  const tiers = TIERS.map((share, i) => ({ share, lines: pool.filter(l => tier(l) === i) })).filter(t => t.lines.length);
+  let draw = random() * tiers.reduce((sum, t) => sum + t.share, 0);
+  const chosen = tiers.find(t => (draw -= t.share) < 0)?.lines ?? [];
+  const fewest = Math.min(...chosen.map(seen));
+  const fresh = chosen.filter(l => seen(l) === fewest);
   return fresh[Math.floor(random() * fresh.length)];
 }

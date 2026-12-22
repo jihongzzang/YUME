@@ -19,18 +19,57 @@ test("forecast, wind, freezing and lightning alert on crossing", () => {
   expect(change(base,next({storm:true}))).toContain("번개");
 });
 
-import { airLevel, airNotice } from "./weather";
+import { airLevel, airNotices, findPlaces, holidayToday } from "./weather";
 test("air bands follow the Korean standard, worst pollutant wins", () => {
   expect(airLevel(15, 30)).toBe("좋음");
   expect(airLevel(16, 30)).toBe("보통");
   expect(airLevel(36, 10)).toBe("나쁨");
   expect(airLevel(10, 151)).toBe("매우 나쁨");
 });
-test("bad air beats strong sun, and sun only counts around midday", () => {
+test("bad air and strong sun are both announced, and sun only counts around midday", () => {
   const air = { pm25: 50, pm10: 60, uv: 9, level: airLevel(50, 60) };
-  expect(airNotice(air, 12)?.notice).toBe("air-bad");
+  const kinds = (a: typeof air, hour: number) => airNotices(a, hour).map(n => n.notice);
+  expect(kinds(air, 12)).toEqual(["air-bad", "uv-high"]);
   const clean = { ...air, pm25: 5, pm10: 10, level: airLevel(5, 10) };
-  expect(airNotice(clean, 12)?.notice).toBe("uv-high");
-  expect(airNotice(clean, 18)).toBeNull();
-  expect(airNotice({ ...clean, uv: 5 }, 12)).toBeNull();
+  expect(kinds(clean, 12)).toEqual(["uv-high"]);
+  expect(kinds(clean, 18)).toEqual([]);
+  expect(kinds({ ...clean, uv: 5 }, 12)).toEqual([]);
+});
+
+import { afterEach } from "bun:test";
+import { koreanCities } from "./cities";
+const realFetch = globalThis.fetch;
+afterEach(() => { globalThis.fetch = realFetch; });
+const respond = (...replies: Response[]) => { globalThis.fetch = (async () => replies.shift()!) as unknown as typeof fetch; };
+
+test.each([
+  ["서울", 37.57, 126.98], ["부산", 35.1, 129.03], ["대구시", 35.87, 128.6], ["인천", 37.46, 126.71], ["대전", 36.35, 127.38],
+  ["울산광역시", 35.54, 129.31], ["세종", 36.59, 127.29], ["제주", 33.44, 126.53], ["수원", 37.28, 127.01], ["강릉", 37.75, 128.88],
+  ["전주", 35.83, 127.15], ["포항시", 36.08, 129.37], ["춘천", 37.88, 127.73],
+])("%s finds the real city without going online", async (name, lat, lon) => {
+  globalThis.fetch = (() => { throw new Error("online"); }) as unknown as typeof fetch;
+  const found = await findPlaces(name);
+  expect(found).toHaveLength(1);
+  expect(found[0].place.latitude).toBeCloseTo(lat, 1);
+  expect(found[0].place.longitude).toBeCloseTo(lon, 1);
+  expect(found[0].place.country).toBe("KR");
+});
+
+test("names shared by two places are offered as a choice", () => {
+  expect(koreanCities("광주").map(c => c.label)).toEqual(["광주광역시", "광주시 · 경기"]);
+  expect(koreanCities("고성").map(c => c.place.name)).toEqual(["고성군 (강원)", "고성군 (경남)"]);
+});
+
+test("other places are searched online, largest first and labelled", async () => {
+  respond(Response.json({ results: [
+    { name: "파리", admin1: "텍사스", country: "미국", country_code: "US", latitude: 33.7, longitude: -95.6, population: 24000 },
+    { name: "파리", admin1: "일드프랑스", country: "프랑스", country_code: "FR", latitude: 48.9, longitude: 2.4, population: 2100000 },
+  ] }));
+  expect((await findPlaces("파리")).map(c => c.label)).toEqual(["파리 · 일드프랑스 · 프랑스", "파리 · 텍사스 · 미국"]);
+});
+
+test("a failed holiday lookup is tried again instead of meaning no holidays", async () => {
+  respond(new Response("", { status: 503 }), Response.json([{ date: "2027-01-01", localName: "새해" }]));
+  expect(await holidayToday("KR", "2027-01-01")).toBeNull();
+  expect(await holidayToday("KR", "2027-01-01")).toBe("새해");
 });

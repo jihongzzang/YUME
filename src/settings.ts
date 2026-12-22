@@ -1,3 +1,4 @@
+import { koreanCities } from "./cities";
 import type { Place } from "./weather";
 
 export interface Settings {
@@ -21,6 +22,7 @@ const KEY = "yume.settings.v1";
 const COUNT_KEY = "yume.bubbles.v1";
 const POSITION_KEY = "yume.position.v1";
 const NOTICE_KEY = "yume.notices.v1";
+const SEEN_KEY = "yume.seen.v1";
 
 export const DEFAULT_SETTINGS: Settings = {
   closeUp: false,
@@ -39,10 +41,11 @@ export const DEFAULT_SETTINGS: Settings = {
 export function loadSettings(): Settings {
   try {
     const raw = localStorage.getItem(KEY);
-    const s: Settings = raw ? { ...DEFAULT_SETTINGS, ...JSON.parse(raw) } : DEFAULT_SETTINGS;
-    // Places saved before 0.9.2 have no country; the default Seoul is the only one we can infer.
-    const d = DEFAULT_SETTINGS.place;
-    if (!s.place.country && s.place.latitude === d.latitude && s.place.longitude === d.longitude) s.place = d;
+    if (!raw) return DEFAULT_SETTINGS;
+    const s: Settings = { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+    // Before 0.9.3, a search for 부산 or 대구 could save a village or a North Korean town of that name.
+    const known = koreanCities(s.place.name);
+    if (known.length === 1) s.place = known[0].place;
     return s;
   } catch {
     return DEFAULT_SETTINGS;
@@ -102,5 +105,21 @@ export function markNotice(key: string): void {
     const { date, keys } = JSON.parse(localStorage.getItem(NOTICE_KEY) ?? "{}");
     const shown = date === today() && Array.isArray(keys) ? keys : [];
     localStorage.setItem(NOTICE_KEY, JSON.stringify({ date: today(), keys: [...shown, key] }));
+  } catch {}
+}
+
+/** How often each phrase has been shown, so unseen ones come first. */
+export function seenCounts(): Record<string, number> {
+  try {
+    return JSON.parse(localStorage.getItem(SEEN_KEY) ?? "{}") ?? {};
+  } catch {
+    return {};
+  }
+}
+
+export function markSeen(text: string): void {
+  try {
+    const counts = seenCounts();
+    localStorage.setItem(SEEN_KEY, JSON.stringify({ ...counts, [text]: (counts[text] ?? 0) + 1 }));
   } catch {}
 }

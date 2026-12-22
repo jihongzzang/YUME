@@ -10,6 +10,7 @@
   <body class="settings-window">
     <form id="settings" class="settings">
       <header data-tauri-drag-region>설정</header>
+      <div class="scroll">
       <section class="wardrobe">
         <div class="portrait"><img id="preview" alt="" /></div>
         <div>
@@ -26,6 +27,7 @@
           <button type="button" id="refresh" class="link">다시 조회</button>
         </div>
         <label>도시 <input id="city" autocomplete="off" /></label>
+        <select id="city-choice" aria-label="검색된 도시" hidden></select>
         <p id="city-status" class="status"></p>
         <label class="check"><input type="checkbox" id="alerts" /> 날씨·미세먼지·자외선 알림</label>
         <label class="check"><input type="checkbox" id="effects" /> 날씨 효과와 움직임</label>
@@ -54,6 +56,8 @@
       </section>
 
       <p class="credit">날씨·대기질 Open-Meteo, CAMS · GeoNames (CC BY 4.0) · 공휴일 Nager.Date</p>
+
+      </div>
 
       <div class="actions">
         <button type="button" id="quit" class="quit">종료</button>

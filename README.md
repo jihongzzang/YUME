@@ -55,7 +55,7 @@ A character is a JSON pack in `src/packs/` plus eight transparent PNGs. A pack c
 
 ## Data and licensing
 
-Settings and the daily bubble count stay on the device. Searching for a city sends its name to Open-Meteo. While the app runs, weather and air-quality updates send the selected city's coordinates to Open-Meteo about every five minutes, and the holiday check sends the city's country code and year to [Nager.Date](https://date.nager.at/). The app does not use GPS. Weather data may lag actual conditions.
+Settings, the daily bubble count and how often each phrase was shown stay on the device. Korean cities come from a bundled list; searching for any other place sends its name to Open-Meteo. While the app runs, weather and air-quality updates send the selected city's coordinates to Open-Meteo about every five minutes, and the holiday check sends the city's country code and year to [Nager.Date](https://date.nager.at/). The app does not use GPS. Weather data may lag actual conditions.
 
 [Open-Meteo](https://open-meteo.com/) and [GeoNames](https://www.geonames.org/) supply data under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Air quality contains modified Copernicus Atmosphere Monitoring Service information. Holidays come from [Nager.Date](https://date.nager.at/). YUME groups conditions into sprite states and calculates alerts. The [free API terms](https://open-meteo.com/en/terms) restrict commercial use.
 

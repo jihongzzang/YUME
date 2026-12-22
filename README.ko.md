@@ -53,7 +53,7 @@ npm run tauri dev
 
 ## 개인정보와 이용 조건
 
-설정과 하루 말풍선 횟수는 기기에 저장됩니다. 도시 검색 시 도시 이름을, 날씨·대기질 조회 시 선택한 도시 좌표를 Open-Meteo에, 공휴일 확인 시 국가 코드와 연도를 Nager.Date에 보냅니다. 기기 GPS는 사용하지 않습니다. 날씨는 실제와 시차가 있을 수 있습니다.
+설정, 하루 말풍선 횟수, 문장별 표시 횟수는 기기에 저장됩니다. 국내 도시는 앱에 든 목록에서 찾고, 그 밖의 도시는 검색할 때 이름을, 날씨·대기질 조회 시 선택한 도시 좌표를 Open-Meteo에, 공휴일 확인 시 국가 코드와 연도를 Nager.Date에 보냅니다. 기기 GPS는 사용하지 않습니다. 날씨는 실제와 시차가 있을 수 있습니다.
 
 [Open-Meteo](https://open-meteo.com/)와 [GeoNames](https://www.geonames.org/)의 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 데이터를 날씨 상태와 알림으로 가공합니다. 대기질 정보에는 Copernicus 대기 모니터링 서비스(CAMS) 데이터가 포함되며, 공휴일은 [Nager.Date](https://date.nager.at/)를 사용합니다. 상업적으로 운영할 경우 [무료 API 조건](https://open-meteo.com/en/terms)을 확인하세요.
 

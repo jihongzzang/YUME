@@ -3,7 +3,8 @@ import { emit } from "@tauri-apps/api/event";
 import { invoke } from "@tauri-apps/api/core";
 import { enable as enableLogin, disable as disableLogin, isEnabled as loginEnabled } from "@tauri-apps/plugin-autostart";
 import { loadSettings, saveSettings } from "./settings";
-import { currentAir, currentWeather, details, geocode } from "./weather";
+import type { Candidate } from "./cities";
+import { currentAir, currentWeather, details, findPlaces } from "./weather";
 import { phrasePacks } from "./study";
 import { cast, character, dailyNames, spritePath, wardrobeChoice, AUTO_CYCLE, AUTO_DAILY } from "./wardrobe";
 
@@ -15,7 +16,42 @@ const clothes = $<HTMLSelectElement>("outfit");
 const closeUp = $<HTMLInputElement>("close-up");
 const status = $<HTMLParagraphElement>("city-status");
 const login = $<HTMLInputElement>("login");
+const city = $<HTMLInputElement>("city");
+const cityChoice = $<HTMLSelectElement>("city-choice");
 let settings = loadSettings();
+/** Set once the city field is edited: its search results, or null before searching. */
+let search: { found: Candidate[] | null } | undefined;
+
+city.oninput = () => {
+  search = { found: null };
+  cityChoice.hidden = true;
+  status.textContent = "";
+};
+
+/** The place to save, or null when the user still has to act on the message shown. */
+async function choosePlace() {
+  const name = city.value.trim();
+  if (!search || !name) return settings.place;
+  if (!search.found) {
+    const mine = search;
+    status.textContent = "찾는 중…";
+    const found = await findPlaces(name).catch(() => undefined);
+    if (search !== mine) return null;
+    if (!found?.length) {
+      status.textContent = found ? "도시를 찾지 못했어요" : "도시를 찾는 중 연결에 실패했어요";
+      return null;
+    }
+    mine.found = found;
+    status.textContent = "";
+    if (found.length > 1) {
+      cityChoice.replaceChildren(...found.map((c, i) => new Option(c.label, String(i))));
+      cityChoice.hidden = false;
+      status.textContent = "어느 곳인가요? 고른 뒤 저장해 주세요";
+      return null;
+    }
+  }
+  return search.found![search.found!.length > 1 ? Number(cityChoice.value) : 0].place;
+}
 
 function preview() {
   form.classList.toggle("close-up", closeUp.checked);
@@ -55,7 +91,7 @@ function fill() {
   $<HTMLSelectElement>("study").value = settings.studyLang;
   $<HTMLInputElement>("alerts").checked = settings.weatherAlerts;
   $<HTMLInputElement>("effects").checked = settings.effects;
-  $<HTMLInputElement>("city").value = settings.place.name;
+  city.value = settings.place.name;
   $<HTMLSelectElement>("every").value = String(settings.bubbleEveryMin);
   $<HTMLInputElement>("translate").checked = settings.showTranslation;
   $<HTMLInputElement>("reading").checked = settings.showReading;
@@ -68,17 +104,8 @@ const close = () => (isTauri ? getCurrentWindow().close() : undefined);
 
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
-  const city = $<HTMLInputElement>("city").value.trim();
-  let place = settings.place;
-  if (city && city !== settings.place.name) {
-    status.textContent = "찾는 중…";
-    const found = await geocode(city).catch(() => null);
-    if (!found) {
-      status.textContent = "도시를 찾지 못했어요";
-      return;
-    }
-    place = found;
-  }
+  const place = await choosePlace();
+  if (!place) return;
   const selected = character(person.value);
   settings = {
     ...loadSettings(),
@@ -94,6 +121,8 @@ form.addEventListener("submit", async (e) => {
     studyLang: $<HTMLSelectElement>("study").value,
   };
   saveSettings(settings);
+  search = undefined;
+  await emit("settings-changed", settings);
   if (isTauri && !login.disabled) {
     try {
       await (login.checked ? enableLogin() : disableLogin());
@@ -102,7 +131,6 @@ form.addEventListener("submit", async (e) => {
       return;
     }
   }
-  await emit("settings-changed", settings);
   await close();
 });
 
