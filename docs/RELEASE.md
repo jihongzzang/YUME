@@ -7,7 +7,7 @@ Download **YUME-0.9.3-macOS-arm64.zip** and **SHA256SUMS**. This is an ad-hoc si
 ## New in 0.9.3
 
 - **Every phrase can appear.** 153 of the 354 phrases could never show before. Now about half of Luna's lines follow the weather where there are enough of them, unseen phrases come first, and clicking her uses the phrase pack too.
-- **Korean cities are found correctly.** 부산, 대구, 서울 and 167 cities and counties in all come from a bundled list. Shared names such as 광주 offer a choice, and a city saved in the wrong place by an older version is corrected.
+- **Korean cities are found correctly.** 167 cities and counties, 부산, 대구 and 서울 among them, come from a bundled list. Shared names such as 광주 offer a choice, and a city saved in the wrong place by an older version is corrected.
 - **Notices are not lost.** They wait while Luna is hidden or another bubble is up, strong sun is announced on dusty days too, and failed holiday lookups are retried.
 - Turning 혼잣말 off now silences the greeting at launch as well.
 - Luna keeps her umbrella or pillow while she speaks.

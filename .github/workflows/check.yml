@@ -3,9 +3,9 @@ on: [push, pull_request]
 permissions:
   contents: read
 jobs:
-  verify:
-    runs-on: macos-latest
-    timeout-minutes: 25
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -17,4 +17,13 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-      - run: cargo check --locked --manifest-path src-tauri/Cargo.toml
+  # macOS runners can queue for a long time, so only what needs macOS runs there.
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: mkdir -p dist
+      - run: cargo test --locked --manifest-path src-tauri/Cargo.toml
