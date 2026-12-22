@@ -1,23 +1,21 @@
-# YUME 0.9.1 · Public alpha
+# YUME 0.9.2 · Public alpha
 
 **Apple Silicon Mac · Korean interface · 일본어 대사와 한글 발음**
 
-Download **YUME-0.9.1-macOS-arm64.zip** and **SHA256SUMS**. This is an ad-hoc signed, unnotarized test build. [Installation and verification / 설치와 검증](https://github.com/jihongzzang/YUME/blob/v0.9.1/docs/INSTALL.md)
+Download **YUME-0.9.2-macOS-arm64.zip** and **SHA256SUMS**. This is an ad-hoc signed, unnotarized test build. [Installation and verification / 설치와 검증](https://github.com/jihongzzang/YUME/blob/v0.9.2/docs/INSTALL.md)
 
-## New in 0.9.1
+## New in 0.9.2
 
-- **Liquid Glass settings.** Settings open in their own window beside Luna, on macOS 26's Liquid Glass. Older macOS versions get a translucent blur.
-- **Glass speech bubble.** Frosted, with a soft rim highlight and a tail that points at Luna's head.
-- **Quieter look.** A neutral palette in light and dark mode. Only rain and snow animate in the background.
-- Settings are grouped into weather, speech and app sections.
+- **Air quality notices.** Luna tells you when fine dust in your city is bad or very bad, using the Korean Ministry of Environment bands.
+- **UV notices.** A reminder when the UV index is 6 or higher between 10:00 and 16:00.
+- **Public holidays.** A greeting on public holidays in your city's country.
+- Each notice appears at most once a day, with a Japanese line, its Hangul reading and the measured numbers. One switch in settings turns weather, air and UV notices off, along with holiday greetings.
+- Settings now show the current air quality and UV index, and the phrase pack grows to 354 phrases.
 
-## Since 0.9.0
+미세먼지가 나쁘거나 자외선이 강한 날, 공휴일에 루나가 일본어 한마디로 알려 줍니다. 같은 알림은 하루에 한 번만 나오고, 설정의 "날씨·미세먼지·자외선 알림"에서 끌 수 있습니다.
 
-- 334 everyday Japanese phrases with Hangul readings and Korean meanings, matched to the weather and time of day.
-- Launch at login, a menu bar icon to hide or show Luna, and a remembered position.
+Air quality figures are model estimates, not station readings, and may differ from official local values. Only Apple Silicon Macs have been tested. Weather is refreshed about every five minutes and may lag local conditions.
 
-설정이 루나 옆의 Liquid Glass 창으로 바뀌었고, 말풍선은 유리 질감으로 루나 머리 위에 붙습니다. 색을 줄여 라이트·다크 모드 모두 차분하게 정리했습니다.
+Weather and air quality: [Open-Meteo](https://open-meteo.com/), with air quality data from [CAMS](https://atmosphere.copernicus.eu/). Places: [GeoNames](https://www.geonames.org/). Adapted under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Public holidays: [Nager.Date](https://date.nager.at/).
 
-Only Apple Silicon Macs have been tested. Weather is refreshed about every five minutes and may lag local conditions. [Open-Meteo](https://open-meteo.com/) and [GeoNames](https://www.geonames.org/) data are adapted under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-
-Code is MIT. The bundled Luna pack has [separate noncommercial terms](https://github.com/jihongzzang/YUME/blob/v0.9.1/ASSETS.md); the phrase pack is CC BY-SA 4.0.
+Code is MIT. The bundled Luna pack has [separate noncommercial terms](https://github.com/jihongzzang/YUME/blob/v0.9.2/ASSETS.md); the phrase pack is CC BY-SA 4.0.
