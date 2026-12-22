@@ -1,5 +1,5 @@
 import { beforeEach, expect, test } from "bun:test";
-import { loadSettings } from "./settings";
+import { loadSettings, saveSettings } from "./settings";
 
 const store = new Map<string, string>();
 beforeEach(() => {
@@ -17,4 +17,9 @@ test("places outside the table and ambiguous names are left alone", () => {
     saved(place);
     expect(loadSettings().place).toEqual(place);
   }
+});
+test("a place the user picked in this version is never moved", () => {
+  const place = { name: "대구", latitude: 38.72, longitude: 127.64, country: "KP" };
+  saveSettings({ ...loadSettings(), place });
+  expect(loadSettings().place).toEqual(place);
 });

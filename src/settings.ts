@@ -42,9 +42,10 @@ export function loadSettings(): Settings {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return DEFAULT_SETTINGS;
-    const s: Settings = { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+    const { version, ...saved } = JSON.parse(raw);
+    const s: Settings = { ...DEFAULT_SETTINGS, ...saved };
     // Before 0.9.3, a search for 부산 or 대구 could save a village or a North Korean town of that name.
-    const known = koreanCities(s.place.name);
+    const known = version === undefined && [undefined, "KR", "KP"].includes(s.place.country) ? koreanCities(s.place.name) : [];
     if (known.length === 1) s.place = known[0].place;
     return s;
   } catch {
@@ -53,7 +54,7 @@ export function loadSettings(): Settings {
 }
 
 export function saveSettings(s: Settings): void {
-  localStorage.setItem(KEY, JSON.stringify(s));
+  localStorage.setItem(KEY, JSON.stringify({ ...s, version: 2 }));
 }
 
 const today = () => new Date().toLocaleDateString("sv-SE");

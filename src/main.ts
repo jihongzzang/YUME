@@ -61,16 +61,19 @@ function setScene(next: Partial<Scene>) {
   scene = { ...scene, ...next };
   render();
   if (before.time !== scene.time) ambience();
-  if (before.time !== scene.time && bubble.hidden) say("auto");
+  if (before.time !== scene.time) void speakUp();
 }
 
-function say(reason: "auto" | "click" | "idle") {
-  if (reason !== "click" && settings.bubbleEveryMin === 0) return;
-  if (reason === "idle" && !bubble.hidden) return;
-  if (reason === "idle" && bubblesToday() >= settings.dailyBubbleCap) return;
-  const line = choose(reason === "click" && pack.reactions || linesFor(pack, settings.studyLang), scene);
+/** Whether the user can see Luna; the menu bar can hide her window. */
+const visible = async () => !isTauri || getCurrentWindow().isVisible();
+
+/** Luna talks without being asked, unless that is off, she is hidden or a bubble is already up. */
+async function speakUp(capped = false) {
+  if (!(await visible()) || !bubble.hidden || settings.bubbleEveryMin === 0) return;
+  if (capped && bubblesToday() >= settings.dailyBubbleCap) return;
+  const line = choose(linesFor(pack, settings.studyLang), scene);
   if (!line) return;
-  if (reason !== "click") countBubble();
+  countBubble();
   showLine(line);
 }
 
@@ -106,12 +109,12 @@ function showLine(line: Line | undefined, detail = "") {
 }
 
 /** Bad air, strong sun or a holiday: announced once a day, after any bubble on screen. */
-async function announce(notice: Notice, detail: string, retries = 3) {
-  if (!settings.weatherAlerts || noticeShown(notice)) return;
+async function announce(notice: Notice, detail: string, retries = 3, place = settings.place) {
   // While Luna is hidden the notice stays unspent; the next refresh tries again.
-  if (isTauri && !(await getCurrentWindow().isVisible())) return;
+  if (!(await visible()) || place !== settings.place) return;
+  if (!settings.weatherAlerts || noticeShown(notice)) return;
   if (!bubble.hidden) {
-    if (retries > 0) window.setTimeout(() => void announce(notice, detail, retries - 1), 12_000);
+    if (retries > 0) window.setTimeout(() => void announce(notice, detail, retries - 1, place), 12_000);
     return;
   }
   markNotice(notice);
@@ -120,8 +123,9 @@ async function announce(notice: Notice, detail: string, retries = 3) {
 
 async function checkHoliday() {
   const today = new Date().toLocaleDateString("sv-SE");
-  const name = await holidayToday(settings.place.country, today).catch(() => null);
-  if (name) void announce("holiday", `오늘은 ${name} · 공휴일`);
+  const place = settings.place;
+  const name = await holidayToday(place.country, today).catch(() => null);
+  if (name) void announce("holiday", `오늘은 ${name} · 공휴일`, 3, place);
 }
 
 let report: Report | undefined;
@@ -165,7 +169,6 @@ async function refreshWeather(manual = false) {
   if (forcedWeather) return;
   const id = ++requestId;
   lastCheck = Date.now();
-  void checkHoliday();
   const [result, nextAir] = await Promise.all([currentWeather(settings.place), currentAir(settings.place)]);
   if (id !== requestId) return;
   air = nextAir ?? air;
@@ -177,7 +180,9 @@ async function refreshWeather(manual = false) {
     ambience();
   }
   if ((manual && bubble.dataset.weather && !bubble.hidden) || (message && settings.weatherAlerts)) showWeather(message);
+  // Notices come after the weather message, so they wait for it instead of being replaced by it.
   if (air) for (const { notice, detail } of airNotices(air, forcedHour ?? new Date().getHours())) void announce(notice, detail);
+  void checkHoliday();
 }
 
 
@@ -264,7 +269,8 @@ function wirePointer() {
       setScene({ mood: "happy" });
       clearTimeout(happyTimer);
       happyTimer = window.setTimeout(() => setScene({ mood: "idle" }), HAPPY_MS);
-      say("click");
+      const line = choose(pack.reactions ?? linesFor(pack, settings.studyLang), scene);
+      if (line) showLine(line);
       jump();
     }
     down = null;
@@ -303,7 +309,7 @@ let idleTimer: number | undefined;
 function scheduleIdle() {
   clearInterval(idleTimer);
   if (settings.bubbleEveryMin > 0) {
-    idleTimer = window.setInterval(() => say("idle"), settings.bubbleEveryMin * 60_000);
+    idleTimer = window.setInterval(() => void speakUp(true), settings.bubbleEveryMin * 60_000);
   }
 }
 
@@ -317,7 +323,7 @@ async function main() {
     void listen<Settings>("settings-changed", ({ payload }) => applySettings(payload));
     void listen("refresh-weather", () => void refreshWeather());
   }
-  say("auto");
+  void speakUp();
   void refreshWeather();
   const resume = () => {
     if (Date.now() - lastCheck >= WEATHER_REFRESH_MS) void refreshWeather();
